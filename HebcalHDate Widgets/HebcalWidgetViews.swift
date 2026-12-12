@@ -82,10 +82,27 @@ struct HebcalRectangularView: View {
     }
 }
 
+/// Accessory inline: the date, progressively shortened, then today's
+/// holiday or the parsha, kept whole. `textOnly` drops emoji, which a
+/// tinted face turns into solid blocks.
+struct HebcalInlineView: View {
+    let entry: HebcalEntry
+    let textOnly: Bool
+
+    var body: some View {
+        // Tiers can repeat (a month with no abbreviation): key by index.
+        let tiers = entry.inlineTiers(textOnly: textOnly)
+        ViewThatFits(in: .horizontal) {
+            ForEach(tiers.indices, id: \.self) { Text(tiers[$0]) }
+        }
+    }
+}
+
 // MARK: - Container view
 
 struct HebcalWidgetEntryView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var renderingMode
     let entry: HebcalEntry
 
     @ViewBuilder
@@ -94,13 +111,7 @@ struct HebcalWidgetEntryView: View {
         case .accessoryRectangular:
             HebcalRectangularView(entry: entry)
         case .accessoryInline:
-            // Progressively shorten the date; the parsha/holiday is kept
-            // whole.
-            ViewThatFits(in: .horizontal) {
-                Text(entry.inlineText)
-                Text(entry.inlineAbbrevText)
-                Text(entry.inlineTinyText)
-            }
+            HebcalInlineView(entry: entry, textOnly: renderingMode != .fullColor)
         default:
             // The Hebcal widget only declares rectangular+inline, but
             // be defensive for forward-compat.
@@ -173,7 +184,7 @@ struct HebcalWidgetEntryView: View {
     HebcalProvider.entry(for: previewNoon(year: 2026, month: 9, day: 19))
 }
 
-// Chanukah abbreviated on one line: "28 Kislev · 🕎 Day 4️⃣".
+// Chanukah abbreviated on one line: "28 Kislev · 🕎 Day 4".
 #Preview("Hebcal inline Chanukah day 4", as: .accessoryInline) {
     HebcalWidget()
 } timeline: {
@@ -182,6 +193,31 @@ struct HebcalWidgetEntryView: View {
 
 #Preview("Hebcal inline Chanukah day 4 (he)", as: .accessoryInline) {
     HebcalWidget()
+} timeline: {
+    parshaPreview(2026, 12, 8, lang: .he)
+}
+
+// What a tinted face shows (no 🕎), compare with the two above. The canvas
+// can't switch a widget's rendering mode, and a widget extension can only
+// preview widgets, so this preview-only widget forces the tinted text.
+struct TintedInlinePreviewWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "previewTintedInline", provider: HebcalProvider()) { entry in
+            HebcalInlineView(entry: entry, textOnly: true)
+                .containerBackground(.fill.tertiary, for: .widget)
+        }
+        .supportedFamilies([.accessoryInline])
+    }
+}
+
+#Preview("Hebcal inline Chanukah day 4 — tinted", as: .accessoryInline) {
+    TintedInlinePreviewWidget()
+} timeline: {
+    parshaPreview(2026, 12, 8)
+}
+
+#Preview("Hebcal inline Chanukah day 4 (he) — tinted", as: .accessoryInline) {
+    TintedInlinePreviewWidget()
 } timeline: {
     parshaPreview(2026, 12, 8, lang: .he)
 }

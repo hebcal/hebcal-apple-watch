@@ -70,17 +70,33 @@ enum Abbreviations {
         "יוֹם הַזִּכָּרוֹן ליצחק רבין": "יום רבין",
         "יום הזכרון ליצחק רבין": "יום רבין",
         "שמירת בית הספר ליום העלייה": "יום העלייה",
-        // Hebrew Chanukah counts days like the English, not candles,
-        // with the same keycap emoji
+        // Hebrew Chanukah counts days like the English, not candles. No
+        // keycap digits (3️⃣): tinted faces turn them into solid blocks.
         "חנוכה: א׳ נר": "חנוכה א׳ נר",
-        "חנוכה: ב׳ נרות": "חנוכה 1️⃣",
-        "חנוכה: ג׳ נרות": "חנוכה 2️⃣",
-        "חנוכה: ד׳ נרות": "חנוכה 3️⃣",
-        "חנוכה: ה׳ נרות": "חנוכה 4️⃣",
-        "חנוכה: ו׳ נרות": "חנוכה 5️⃣",
-        "חנוכה: ז׳ נרות": "חנוכה 6️⃣",
-        "חנוכה: ח׳ נרות": "חנוכה 7️⃣",
-        "חנוכה: יום ח׳": "חנוכה 8️⃣",
+        "חנוכה: ב׳ נרות": "חנוכה יום א׳",
+        "חנוכה: ג׳ נרות": "חנוכה יום ב׳",
+        "חנוכה: ד׳ נרות": "חנוכה יום ג׳",
+        "חנוכה: ה׳ נרות": "חנוכה יום ד׳",
+        "חנוכה: ו׳ נרות": "חנוכה יום ה׳",
+        "חנוכה: ז׳ נרות": "חנוכה יום ו׳",
+        "חנוכה: ח׳ נרות": "חנוכה יום ז׳",
+        "חנוכה: יום ח׳": "חנוכה יום ח׳",
+    ]
+
+    /// Overrides `holiday` for faces that tint text a single color (any
+    /// `widgetRenderingMode` but full color), where an emoji such as 🕎
+    /// becomes a solid block. Only entries whose `holiday` abbreviation
+    /// uses emoji need one.
+    static let holidayTextOnly: [String: String] = [
+        "Chanukah: 1 Candle": "Chanukah: 1 Candle",
+        "Chanukah: 2 Candles": "Chanukah Day 1",
+        "Chanukah: 3 Candles": "Chanukah Day 2",
+        "Chanukah: 4 Candles": "Chanukah Day 3",
+        "Chanukah: 5 Candles": "Chanukah Day 4",
+        "Chanukah: 6 Candles": "Chanukah Day 5",
+        "Chanukah: 7 Candles": "Chanukah Day 6",
+        "Chanukah: 8 Candles": "Chanukah Day 7",
+        "Chanukah: 8th Day": "Chanukah Day 8",
     ]
 
     // Two-line stack abbreviations (graphic circular, modular small, etc.).

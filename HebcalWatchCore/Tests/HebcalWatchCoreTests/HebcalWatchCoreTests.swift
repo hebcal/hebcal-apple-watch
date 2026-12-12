@@ -271,7 +271,7 @@ extension HebcalWatchCoreTests {
             (2027, 3, 22, .en, .twoLines("Erev", "Purim")),
             (2027, 3, 23, .en, .holidayWithEmoji("Purim", "🎭️📜")),
             (2026, 12, 7, .en, .emojiAbove("🕎", "Day 3")),
-            (2026, 12, 7, .he, .twoLines("חנוכה", "3️⃣")),
+            (2026, 12, 7, .he, .twoLines("חנוכה", "יום ג׳")),
             (2027, 2, 23, .he, .parsha("כי תשא")),
             (2027, 3, 24, .en, .twoLines("Shushan", "Purim")),
         ])
@@ -293,6 +293,21 @@ extension HebcalWatchCoreTests {
             #expect(e.inlineAbbrevText == "26 Tishr · Bereshit")
             #expect(e.inlineTinyText == "26 Tish · Bereshit")
             #expect(entry(2026, 10, 7, .he).inlineText.hasPrefix("\u{202E}"))
+        }
+
+        // Tinted faces turn emoji into solid blocks: spell Chanukah out.
+        @Test func inlineTextOnlyHasNoEmoji() {
+            let e = entry(2026, 12, 10)   // 30 Kislev, Chanukah: 7 Candles
+            #expect(e.inlineText == "30 Kislev · 🕎 Day 6")
+            #expect(e.inlineTiers(textOnly: true).first == "30 Kislev · Chanukah Day 6")
+            #expect(e.parshaShort == "🕎 Day 6")
+            #expect(e.parshaShortTextOnly == "Chanukah Day 6")
+            let he = entry(2026, 12, 7, .he)
+            // No keycaps (3️⃣) in Hebrew, even in full color.
+            #expect(he.parshaShort == "חנוכה יום ג׳")
+            #expect(he.parshaShortTextOnly == "חנוכה יום ג׳")
+            #expect(entry(2026, 10, 7).inlineTiers(textOnly: true)
+                    == entry(2026, 10, 7).inlineTiers(textOnly: false))
         }
 
         @Test func richHolidayIncludesUpcomingSpecialShabbat() {

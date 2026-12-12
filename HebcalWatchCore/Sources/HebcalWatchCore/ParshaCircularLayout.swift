@@ -11,7 +11,7 @@ import Foundation
 public enum ParshaCircularLayout: Equatable, Sendable {
     /// Two stacked lines, e.g. "Bere-" / "sheet", "Ki" / "Tavo", "Sh." / "Shuva".
     case twoLines(String, String)
-    /// Two lines whose first is only an emoji, e.g. "🕎" / "Day 4️⃣": the
+    /// Two lines whose first is only an emoji, e.g. "🕎" / "Day 4": the
     /// emoji is drawn large, since at the two-line size it's tiny.
     case emojiAbove(String, String)
     /// Today is a one-word holiday (e.g. "Y.K."): large text, no Torah icon.
@@ -38,7 +38,7 @@ public enum ParshaCircularLayout: Equatable, Sendable {
         }
     }
 
-    /// True for "🕎" but not "Day 4️⃣" or "4" (digits have the Emoji
+    /// True for "🕎" but not "Day 4" or "4" (digits have the Emoji
     /// property too, but not Emoji_Presentation).
     static func isEmojiOnly(_ text: String) -> Bool {
         !text.isEmpty && text.allSatisfy { $0.unicodeScalars.first!.properties.isEmojiPresentation }

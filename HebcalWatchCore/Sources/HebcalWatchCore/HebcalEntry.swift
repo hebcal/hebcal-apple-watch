@@ -44,6 +44,7 @@ public struct HebcalEntry {
     public let parshaEmoji: String?
     public let parshaPrefixed: String      // "Parashat Behar-Bechukotai", or the holiday name on a holiday
     public let parshaShort: String         // "Behar-Bechukotai", or the abbreviated holiday name
+    public let parshaShortTextOnly: String // parshaShort without emoji ("Chanukah Day 3", not "🕎 Day 3")
 
     // Holiday for the rectangular (rich) widget: today's holiday if any,
     // else the upcoming Shabbat's special-Shabbat name (e.g. "Shabbat
@@ -66,6 +67,15 @@ public struct HebcalEntry {
     public let inlineText: String          // "26 Tishrei · Bereshit"
     public let inlineAbbrevText: String    // "26 Tishr · Bereshit" (Abbreviations.month)
     public let inlineTinyText: String      // "26 Tish · Bereshit" (Abbreviations.monthTiny)
+    // The same three without emoji, for faces that tint everything one
+    // color: "1 Teves · Chanukah Day 7", not "1 Teves · 🕎 Day 7".
+    public let inlineTextOnlyTiers: [String]
+
+    /// The inline tiers, widest first; `textOnly` for any rendering mode
+    /// but full color, where an emoji turns into a solid block.
+    public func inlineTiers(textOnly: Bool) -> [String] {
+        textOnly ? inlineTextOnlyTiers : [inlineText, inlineAbbrevText, inlineTinyText]
+    }
 }
 
 extension HebcalEntry {
@@ -102,18 +112,21 @@ extension HebcalEntry {
             : formatter.holidayToDisplay(on: hdate, specialShabbat: false)
         let holidayTodayName = holidayToday.map { formatter.holidayName($0, abbreviated: false) }
         let holidayTodayShort = holidayToday.map { formatter.holidayName($0, abbreviated: true) }
+        let holidayTodayTextOnly = holidayToday.map { formatter.holidayName($0, abbreviated: true, textOnly: true) }
         // The holiday that replaces the upcoming Shabbat's parsha, shortened
         // ("R.H.") for the Parsha circular face.
         let fallbackShort = Abbreviations.holiday[Abbreviations.tableKey(parshaForFallback)]
             ?? parshaForFallback
 
         // Inline: date tiers, each followed by today's holiday or the parsha.
-        let inlineExtra = holidayTodayShort ?? parshaName
         let inlineFormat = lang == .he ? Self.inlineFormatRTL : Self.inlineFormatLTR
-        func inline(_ hebDate: String) -> String {
-            guard let extra = inlineExtra else { return hebDate }
+        func inline(_ hebDate: String, textOnly: Bool = false) -> String {
+            guard let extra = (textOnly ? holidayTodayTextOnly : holidayTodayShort) ?? parshaName else {
+                return hebDate
+            }
             return String(format: inlineFormat, hebDate, extra)
         }
+        let hebDateTiny = "\(dayNum) \(Abbreviations.monthTiny[monthKey] ?? monthShort)"
 
         // Rich (rectangular): specialShabbat: true, with emoji on the header.
         var richHeaderSuffix = ""
@@ -143,6 +156,7 @@ extension HebcalEntry {
         self.parshaEmoji = holidayToday?.emoji
         self.parshaPrefixed = holidayTodayName ?? "\(parshaPrefix) \(parshaForFallback)"
         self.parshaShort = holidayTodayShort ?? parshaForFallback
+        self.parshaShortTextOnly = holidayTodayTextOnly ?? parshaForFallback
         self.richHoliday = richHoliday
         self.richHolidayShort = richHolidayShort
         self.richHeaderLong = hebDateLong + richHeaderSuffix
@@ -152,7 +166,8 @@ extension HebcalEntry {
         self.zmanim = Self.upcomingZmanim(at: date, hdate: hdate, formatter: formatter, calendar: calendar)
         self.inlineText = inline(hebDateShort)
         self.inlineAbbrevText = inline(hebDateAbbrev)
-        self.inlineTinyText = inline("\(dayNum) \(Abbreviations.monthTiny[monthKey] ?? monthShort)")
+        self.inlineTinyText = inline(hebDateTiny)
+        self.inlineTextOnlyTiers = [hebDateShort, hebDateAbbrev, hebDateTiny].map { inline($0, textOnly: true) }
     }
 
     /// The candle times to show at `date`, when the Hebrew date is `hdate`:

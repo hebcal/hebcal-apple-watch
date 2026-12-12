@@ -106,10 +106,26 @@ struct ParshaCircularView: View {
     }
 }
 
+/// Accessory inline: "Parashat Ha’azinu", or the holiday on a holiday,
+/// shortened if need be. `textOnly` drops emoji, which a tinted face turns
+/// into solid blocks.
+struct ParshaInlineView: View {
+    let entry: HebcalEntry
+    let textOnly: Bool
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Text(entry.parshaPrefixed) // "Parashat Ha’azinu", or "Yom Kippur" on a holiday
+            Text(textOnly ? entry.parshaShortTextOnly : entry.parshaShort) // "Ha’azinu", or "Y.K."
+        }
+    }
+}
+
 // MARK: - Container view
 
 struct ParshaWidgetEntryView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var renderingMode
     let entry: HebcalEntry
 
     @ViewBuilder
@@ -118,10 +134,7 @@ struct ParshaWidgetEntryView: View {
         case .accessoryCircular:
             ParshaCircularView(entry: entry)
         case .accessoryInline:
-            ViewThatFits(in: .horizontal) {
-                Text(entry.parshaPrefixed) // "Parashat Ha’azinu", or "Yom Kippur" on a holiday
-                Text(entry.parshaShort)    // "Ha’azinu", or "Y.K."
-            }
+            ParshaInlineView(entry: entry, textOnly: renderingMode != .fullColor)
         default:
             Text(entry.parshaParts.first ?? "")
         }

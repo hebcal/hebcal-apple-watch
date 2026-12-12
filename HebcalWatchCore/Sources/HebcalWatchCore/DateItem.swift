@@ -204,7 +204,7 @@ extension HebcalFormatter {
                 zman.kind != .chanukah || !zmanim.contains { $0.kind != .chanukah && $0.time == zman.time }
             },
             detail: zmanimDetail.map(DateItemDetail.zmanim) ?? omerDetail(on: hdate, calendar: calendar).map(DateItemDetail.omer),
-            // Chanukah's complication abbreviations are emoji ("🕎 Day 3️⃣");
+            // Chanukah's complication abbreviations are emoji ("🕎 Day 3");
             // in the app the full name reads better, wrapped if need be.
             holidaysShort: events.map { holidayName($0, abbreviated: !$0.desc.hasPrefix("Chanukah")) },
             // "May" is its own abbreviation, so drop repeats.

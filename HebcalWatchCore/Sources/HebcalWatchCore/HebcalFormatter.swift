@@ -148,7 +148,9 @@ public final class HebcalFormatter {
 
     /// The translated name of `ev`. With `abbreviated`, shortened for narrow
     /// complications ("Y.K.", "Sh. Shuva", "R.Ch. Kislev", "Pesach IV").
-    public func holidayName(_ ev: HEvent, abbreviated: Bool) -> String {
+    /// With `textOnly` too, without emoji ("Chanukah Day 3", not "🕎 Day 3"),
+    /// for faces that tint everything one color.
+    public func holidayName(_ ev: HEvent, abbreviated: Bool, textOnly: Bool = false) -> String {
         if ev.flags.contains(.ROSH_CHODESH) {
             var roshChodesh = lookupTranslation(str: "Rosh Chodesh", lang: lang)
             if abbreviated, let abbrev = Abbreviations.holiday[roshChodesh] {
@@ -175,6 +177,9 @@ public final class HebcalFormatter {
             return "Sh." + name[space...]
         }
         let key = Abbreviations.tableKey(name)
+        if textOnly, let abbrev = Abbreviations.holidayTextOnly[key] {
+            return abbrev
+        }
         if let abbrev = Abbreviations.holiday[key] {
             return abbrev
         }
