@@ -20,7 +20,7 @@ enum Screen: Hashable {
 
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
-    @EnvironmentObject var modelData: ModelData
+    @Environment(ModelData.self) private var modelData
 
     /// During the Omer, today's count gets a row of its own under Today,
     /// linking to its card.
@@ -82,7 +82,7 @@ struct ContentView: View {
                 Logger.app.debug("Scene moved to the background.")
                 // Schedule a background refresh task
                 // to update the complications.
-                scheduleBackgroundRefreshTasks()
+                AppDelegate.scheduleBackgroundRefresh()
             @unknown default:
                 Logger.app.debug("Scene entered unknown state.")
                 assertionFailure()
@@ -93,6 +93,6 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .environmentObject(ModelData.shared)
+        .environment(ModelData.shared)
         .environment(\.locale, .init(identifier: "he"))
 }

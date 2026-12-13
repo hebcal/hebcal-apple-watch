@@ -9,19 +9,21 @@
 
 import CoreLocation
 import HebcalWatchCore
+import Observation
 import os
 
-final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
-    @Published private(set) var authorizationStatus: CLAuthorizationStatus
+@Observable
+final class LocationManager: NSObject, CLLocationManagerDelegate {
+    private(set) var authorizationStatus: CLAuthorizationStatus
 
     /// Called on the main thread with each new fix.
-    var onLocation: ((GeoPoint) -> Void)?
+    @ObservationIgnored var onLocation: ((GeoPoint) -> Void)?
     /// Called on the main thread when the user declines, or has turned
     /// location off for the app in the watch's Settings.
-    var onDenied: (() -> Void)?
+    @ObservationIgnored var onDenied: (() -> Void)?
 
-    private let manager = CLLocationManager()
-    private var wantsFix = false
+    @ObservationIgnored private let manager = CLLocationManager()
+    @ObservationIgnored private var wantsFix = false
 
     override init() {
         authorizationStatus = manager.authorizationStatus

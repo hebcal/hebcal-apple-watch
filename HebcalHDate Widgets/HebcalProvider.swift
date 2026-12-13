@@ -20,19 +20,19 @@ struct HebcalProvider: TimelineProvider {
     typealias Entry = HebcalEntry
 
     func placeholder(in context: Context) -> HebcalEntry {
-        return HebcalProvider.entry(for: DebugClock.now())
+        Self.entry(for: DebugClock.now())
     }
 
     func getSnapshot(in context: Context, completion: @escaping (HebcalEntry) -> Void) {
-        completion(HebcalProvider.entry(for: DebugClock.now()))
+        completion(Self.entry(for: DebugClock.now()))
     }
 
     /// Uses the app's fake clock in Debug builds (see `DebugClock`).
     func getTimeline(in context: Context, completion: @escaping (Timeline<HebcalEntry>) -> Void) {
         let offset = DebugClock.offset()
         let now = Date().addingTimeInterval(offset)
-        let settings = HebcalProvider.currentSettings()
-        let dates = HebcalEntry.timelineDates(from: now, calendar: HebcalProvider.calendar, settings: settings)
+        let settings = Self.currentSettings()
+        let dates = HebcalEntry.timelineDates(from: now, calendar: Self.calendar, settings: settings)
         let entries = HebcalEntry.entries(at: dates, settings: settings, clockOffset: offset)
         completion(Timeline(entries: entries, policy: .atEnd))
     }
@@ -41,11 +41,11 @@ struct HebcalProvider: TimelineProvider {
     /// Group suite and then reloads all timelines, and this process may
     /// have been alive since before the change.
     static func currentSettings() -> HebcalSettings {
-        return HebcalSettings(defaults: HebcalSettings.appGroupDefaults)
+        HebcalSettings(defaults: HebcalSettings.appGroupDefaults)
     }
 
     static func entry(for date: Date, settings: HebcalSettings = currentSettings()) -> HebcalEntry {
-        return HebcalEntry.entries(at: [date], settings: settings)[0]
+        HebcalEntry.entries(at: [date], settings: settings)[0]
     }
 
     private static let calendar: Calendar = {

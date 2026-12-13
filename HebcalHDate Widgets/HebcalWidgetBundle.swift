@@ -4,7 +4,7 @@
 //
 //  Three widgets, one for each of the original ClockKit complications:
 //
-//    complicationHebcal  -> rich rectangular + inline
+//    complicationHebcal  -> date, holiday, parsha, times (rectangular, inline)
 //    complicationHdate   -> small day/month (circular, corner, inline)
 //    complicationParsha  -> Torah portion (circular, inline)
 //

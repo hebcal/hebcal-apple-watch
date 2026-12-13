@@ -8,32 +8,30 @@
 import SwiftUI
 import HebcalWatchCore
 
+/// One day of the calendar: Gregorian and Hebrew dates, holidays, Omer,
+/// parsha, Daf Yomi and candle times, each only when there is one.
 struct TodayView: View {
     @ScaledMetric private var smallFontSize: CGFloat = 16
     @ScaledMetric private var largeFontSize: CGFloat = 18
-    var item: DateItem
+    let item: DateItem
     /// Hints that tapping the row opens a detail card.
     var showsChevron = false
     /// False when the Omer count is shown elsewhere on screen.
     var showsOmer = true
+
     /// `item.gregDates`, longest first, each followed by the emoji.
-    var gregDates: [String] {
+    private var gregDates: [String] {
         item.gregDates.map { s in
             item.emoji.map { s + "  " + $0 } ?? s
         }
     }
-    var isHebrew: Bool {
-        item.lang == .he
-    }
-    private var chevron: some View {
-        Image(systemName: isHebrew ? "chevron.left" : "chevron.right")
-            .font(.footnote)
-            .foregroundColor(.secondary)
-    }
+
+    private var isHebrew: Bool { item.isHebrew }
+
     var body: some View {
         HStack {
             if showsChevron && isHebrew {
-                chevron
+                DisclosureChevron(isHebrew: true)
             }
             if isHebrew {
                 Spacer()
@@ -47,11 +45,11 @@ struct TodayView: View {
                             .lineLimit(1)
                     }
                 }
-                .foregroundColor(.secondary)
-                .font(.system(size: smallFontSize, weight: .regular, design: .default))
-                Text(item.hdate)
-                    .foregroundColor(.white)
-                    .font(.system(size: largeFontSize, weight: .regular, design: .default))
+                .foregroundStyle(.secondary)
+                .font(.system(size: smallFontSize))
+                Text(item.hebrewDate)
+                    .foregroundStyle(.white)
+                    .font(.system(size: largeFontSize))
                     .lineLimit(1)
                 // A name of up to 19 characters ("Chanukah: 8 Candles") stays
                 // on one line, shrunk by minimumScaleFactor if need be.
@@ -79,13 +77,13 @@ struct TodayView: View {
                             }
                         }
                     }
-                    .foregroundColor(.yellow)
-                    .font(.system(size: largeFontSize, weight: .regular, design: .default))
+                    .foregroundStyle(.yellow)
+                    .font(.system(size: largeFontSize))
                 }
                 if showsOmer, let omer = item.omer {
                     Text(omer)
-                        .foregroundColor(.secondary)
-                        .font(.system(size: smallFontSize, weight: .regular, design: .default))
+                        .foregroundStyle(.secondary)
+                        .font(.system(size: smallFontSize))
                         .lineLimit(1)
                 }
                 if let parsha = item.parsha {
@@ -95,15 +93,15 @@ struct TodayView: View {
                             .scaledToFit()
                             .frame(width: 16, height: 16)
                         Text(parsha)
-                            .foregroundColor(Color(red: 1.0, green: 0.75, blue: 0.0))
-                            .font(.system(size: largeFontSize, weight: .regular, design: .default))
+                            .foregroundStyle(.gold)
+                            .font(.system(size: largeFontSize))
                             .lineLimit(1)
                     }
                 }
                 if let dafyomi = item.dafyomi {
                     Text(dafyomi)
-                        .foregroundColor(.secondary)
-                        .font(.system(size: smallFontSize, weight: .regular, design: .default))
+                        .foregroundStyle(.secondary)
+                        .font(.system(size: smallFontSize))
                         .lineLimit(1)
                 }
                 // Last, since they're in the evening (Havdalah comes after
@@ -111,8 +109,8 @@ struct TodayView: View {
                 // already named above, and the detail card has the titles.
                 ForEach(item.zmanim, id: \.self) { zman in
                     Text("\(zman.emoji) \(zman.time, format: .dateTime.hour().minute())")
-                        .foregroundColor(.orange)
-                        .font(.system(size: largeFontSize, weight: .regular, design: .default))
+                        .foregroundStyle(.orange)
+                        .font(.system(size: largeFontSize))
                         .lineLimit(1)
                 }
             }
@@ -120,12 +118,24 @@ struct TodayView: View {
             .multilineTextAlignment(isHebrew ? .trailing : .leading)
             if showsChevron && !isHebrew {
                 Spacer()
-                chevron
+                DisclosureChevron(isHebrew: false)
             }
         }
     }
 }
 
+/// The chevron of a row that opens another screen: at the trailing edge, or
+/// the leading edge in Hebrew (whose rows are laid out right to left by
+/// hand).
+struct DisclosureChevron: View {
+    let isHebrew: Bool
+
+    var body: some View {
+        Image(systemName: isHebrew ? "chevron.left" : "chevron.right")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+    }
+}
 
 #Preview(traits: .fixedLayout(width: 300, height: 150)) {
     TodayView(item: DateItem(
@@ -133,7 +143,7 @@ struct TodayView: View {
         lang: .en,
         dow: "Wed", gregDay: 28, gregMonth: "Apr",
         gregYear: 2021,
-        hdate: "16 Iyyar 5782", parsha: "Emor",
+        hebrewDate: "16 Iyyar 5782", parsha: "Emor",
         holidays: ["Lag BaOmer"],
         emoji: "😀",
         omer: "Omer: 31st day",

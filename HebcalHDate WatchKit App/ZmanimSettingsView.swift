@@ -10,7 +10,7 @@ import SwiftUI
 import HebcalWatchCore
 
 struct ZmanimSettingsView: View {
-    @EnvironmentObject var modelData: ModelData
+    @Environment(ModelData.self) private var modelData
 
     private static let candleLightingChoices = [15, 18, 20, 22, 24, 30, 40]
     private static let havdalahChoices: [HavdalahSetting] = [
@@ -43,9 +43,9 @@ struct ZmanimSettingsView: View {
     private func havdalahLabel(_ setting: HavdalahSetting) -> Text {
         switch setting {
         case .degrees(let degrees):
-            return Text("\(degrees.formatted(.number.precision(.fractionLength(0...3))))° below horizon")
+            Text("\(degrees.formatted(.number.precision(.fractionLength(0...3))))° below horizon")
         case .minutes(let minutes):
-            return Text("\(minutes) min after sunset")
+            Text("\(minutes) min after sunset")
         }
     }
 
@@ -54,6 +54,7 @@ struct ZmanimSettingsView: View {
     }
 
     var body: some View {
+        @Bindable var modelData = modelData
         Form {
             Section {
                 Picker("Minutes before sunset", selection: $modelData.settings.candleLightingMinutes) {
@@ -89,13 +90,13 @@ struct ZmanimSettingsView: View {
                     }
                 } else if settings.location?.timeZoneIdentifier == TimeZone.current.identifier {
                     Text("No sunset today.")
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 } else if settings.location != nil {
                     Text("Location is from another time zone; waiting for a new one.")
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 } else {
                     Text("Waiting for location…")
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
             }
         }
@@ -105,5 +106,5 @@ struct ZmanimSettingsView: View {
 
 #Preview {
     ZmanimSettingsView()
-        .environmentObject(ModelData.shared)
+        .environment(ModelData.shared)
 }

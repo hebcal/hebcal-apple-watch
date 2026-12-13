@@ -5,15 +5,17 @@
 //  Everything the complications display at one moment, precomputed as
 //  strings. The widget extension adds the WidgetKit `TimelineEntry`
 //  conformance; keeping it out of here lets tests build entries on the Mac.
+//  When to build entries is in HebcalEntry+Timeline.swift; how the
+//  rectangular widget fits its lines, in HebcalEntry+Rectangular.swift.
 //
 
 import Foundation
 import Hebcal
 
-public struct HebcalEntry {
+public struct HebcalEntry: Sendable {
     /// When WidgetKit shows the entry, on the real clock. Normally also the
     /// moment the contents describe, but see `entries(…clockOffset:)`.
-    public private(set) var date: Date
+    public internal(set) var date: Date
 
     // Hebrew date pieces (already localized / transliterated for the
     // current user setting).
@@ -27,6 +29,7 @@ public struct HebcalEntry {
     // Parsha
     public let parshaName: String?         // "Behar-Bechukotai"
     public let parshaForFallback: String   // parshaName, or the holiday that displaces it
+    public let isShabbatWithParsha: Bool   // a Shabbat with a regular weekly reading
 
     // What the Parsha widget should actually show for today:
     // - on a Shabbat with a regular weekly reading, that parsha, even if
@@ -46,17 +49,20 @@ public struct HebcalEntry {
     public let parshaShort: String         // "Behar-Bechukotai", or the abbreviated holiday name
     public let parshaShortTextOnly: String // parshaShort without emoji ("Chanukah Day 3", not "🕎 Day 3")
 
-    // Holiday for the rectangular (rich) widget: today's holiday if any,
+    // Holiday for the rectangular widget: today's holiday if any,
     // else the upcoming Shabbat's special-Shabbat name (e.g. "Shabbat
     // Shuva" all week long). Not strictly today's — see parshaShowsHoliday.
-    public let richHoliday: String?
-    public let richHolidayShort: String?
+    public let rectangularHoliday: String?
+    public let rectangularHolidayShort: String?
     // Header tiers for the rectangular widget, widest to narrowest (each
     // with the holiday emoji, if any).
-    public let richHeaderLong: String      // "26 Tishrei 5787"
-    public let richHeaderShort: String     // "26 Tishrei" (no year)
-    public let richHeaderAbbrev: String    // "26 Tishr" (Abbreviations.month)
+    public let rectangularHeaderLong: String      // "26 Tishrei 5787"
+    public let rectangularHeaderShort: String     // "26 Tishrei" (no year)
+    public let rectangularHeaderAbbrev: String    // "26 Tishr" (Abbreviations.month)
     public let omerToday: String?
+    // Today is Lag BaOmer, whose name already says the count: the
+    // rectangular widget leaves the Omer line out.
+    public let omerIsRedundant: Bool
     // The next candle-lighting / Havdalah / Chanukah time of the current
     // civil day (with a location only), for the rectangular widget.
     // Several when they coincide: Chanukah and Shabbat candles on Friday.
@@ -92,8 +98,7 @@ extension HebcalEntry {
         let monthName = parts[1]
         let hebDateShort = parts.joined(separator: " ")
         let hebDateLong = formatter.dateString(hdate, showYear: true)
-        let monthKey = Abbreviations.tableKey(monthName)
-        let monthShort = (Abbreviations.month[monthKey] ?? nil) ?? monthName
+        let monthShort = Abbreviations.shortMonth(monthName)
         let hebDateAbbrev = "\(dayNum) \(monthShort)"
 
         // Parsha (independent of holiday)
@@ -126,17 +131,19 @@ extension HebcalEntry {
             }
             return String(format: inlineFormat, hebDate, extra)
         }
-        let hebDateTiny = "\(dayNum) \(Abbreviations.monthTiny[monthKey] ?? monthShort)"
+        let hebDateTiny = "\(dayNum) \(Abbreviations.tinyMonth(monthName))"
 
-        // Rich (rectangular): specialShabbat: true, with emoji on the header.
-        var richHeaderSuffix = ""
-        var richHoliday: String? = nil
-        var richHolidayShort: String? = nil
+        // Rectangular: specialShabbat: true, with emoji on the header.
+        var rectangularHeaderSuffix = ""
+        var rectangularHoliday: String? = nil
+        var rectangularHolidayShort: String? = nil
+        var omerIsRedundant = false
         if let ev = formatter.holidayToDisplay(on: hdate, specialShabbat: true) {
-            richHoliday = formatter.holidayName(ev, abbreviated: false)
-            richHolidayShort = formatter.holidayName(ev, abbreviated: true)
+            rectangularHoliday = formatter.holidayName(ev, abbreviated: false)
+            rectangularHolidayShort = formatter.holidayName(ev, abbreviated: true)
+            omerIsRedundant = ev.desc == "Lag BaOmer"
             if let emoji = HebcalFormatter.emoji(for: [ev]) {
-                richHeaderSuffix = " " + emoji
+                rectangularHeaderSuffix = " " + emoji
             }
         }
 
@@ -149,6 +156,7 @@ extension HebcalEntry {
         self.hebMonthAbbrev = monthShort
         self.parshaName = parshaName
         self.parshaForFallback = parshaForFallback
+        self.isShabbatWithParsha = isShabbatWithParsha
         self.parshaShowsHoliday = holidayToday != nil
         self.parshaParts = holidayTodayShort.map { Abbreviations.splitParsha($0) }
             ?? parshaName.map { Abbreviations.splitParsha($0) }
@@ -157,12 +165,13 @@ extension HebcalEntry {
         self.parshaPrefixed = holidayTodayName ?? "\(parshaPrefix) \(parshaForFallback)"
         self.parshaShort = holidayTodayShort ?? parshaForFallback
         self.parshaShortTextOnly = holidayTodayTextOnly ?? parshaForFallback
-        self.richHoliday = richHoliday
-        self.richHolidayShort = richHolidayShort
-        self.richHeaderLong = hebDateLong + richHeaderSuffix
-        self.richHeaderShort = hebDateShort + richHeaderSuffix
-        self.richHeaderAbbrev = hebDateAbbrev + richHeaderSuffix
+        self.rectangularHoliday = rectangularHoliday
+        self.rectangularHolidayShort = rectangularHolidayShort
+        self.rectangularHeaderLong = hebDateLong + rectangularHeaderSuffix
+        self.rectangularHeaderShort = hebDateShort + rectangularHeaderSuffix
+        self.rectangularHeaderAbbrev = hebDateAbbrev + rectangularHeaderSuffix
         self.omerToday = formatter.omer(on: hdate)
+        self.omerIsRedundant = omerIsRedundant
         self.zmanim = Self.upcomingZmanim(at: date, hdate: hdate, formatter: formatter, calendar: calendar)
         self.inlineText = inline(hebDateShort)
         self.inlineAbbrevText = inline(hebDateAbbrev)
@@ -185,69 +194,5 @@ extension HebcalEntry {
             return []
         }
         return candidates.filter { $0.time == first.time }
-    }
-
-    /// Entries for `dates`; safe to call from several threads at once.
-    /// With a `DebugClock` offset, `dates` are on the fake clock and each
-    /// entry is stamped `clockOffset` earlier, on the real clock WidgetKit
-    /// displays by.
-    public static func entries(at dates: [Date], settings: HebcalSettings,
-                               calendar: Calendar = .current,
-                               clockOffset: TimeInterval = 0) -> [HebcalEntry] {
-        let formatter = HebcalFormatter(settings: settings)
-        return dates.map {
-            var entry = HebcalEntry(date: $0, formatter: formatter, calendar: calendar)
-            entry.date = $0.addingTimeInterval(-clockOffset)
-            return entry
-        }
-    }
-
-    /// Sparse timeline pivots starting at `date`. Without a location, see
-    /// `timelineDates(from:calendar:)`. With one: sunset (when the Hebrew
-    /// date advances), each candle time (when it's replaced by the next),
-    /// and midnight, through the end of tomorrow.
-    public static func timelineDates(from date: Date, calendar: Calendar,
-                                     settings: HebcalSettings) -> [Date] {
-        let formatter = HebcalFormatter(settings: settings)
-        guard formatter.zmanimLocation(calendar: calendar) != nil else {
-            return timelineDates(from: date, calendar: calendar)
-        }
-        let today = calendar.startOfDay(for: date)
-        let tomorrow = calendar.date(byAdding: .day, value: 1, to: today)!
-        let end = calendar.date(byAdding: .day, value: 2, to: today)!
-        var pivots: Set<Date> = [tomorrow, end]
-        for day in [today, tomorrow] {
-            let noon = day.addingTimeInterval(12 * 60 * 60)
-            if let sunset = formatter.sunset(on: noon, calendar: calendar) {
-                pivots.insert(sunset)
-            }
-            let hdate = HDate(date: noon, calendar: calendar)
-            pivots.formUnion(formatter.candleTimes(on: hdate, calendar: calendar).map(\.time))
-        }
-        return [date] + pivots.filter { $0 > date && $0 <= end }.sorted()
-    }
-
-    /// Sparse timeline pivots starting at `date`: only the moments when the
-    /// displayed text can change, notably 8 PM (when `hebrewDate(for:)`
-    /// advances to the next Hebrew day) and around midnight.
-    public static func timelineDates(from date: Date, calendar: Calendar) -> [Date] {
-        let fourHours = 4.0 * 60.0 * 60.0
-        let hour = calendar.component(.hour, from: date)
-        if hour < 2 {
-            let oneFiftyNine = calendar.date(bySettingHour: 1, minute: 59, second: 59, of: date)!
-            return [date, oneFiftyNine]
-        } else if hour < 10 {
-            let tenAm = calendar.date(bySettingHour: 10, minute: 0, second: 0, of: date)!
-            return [date, tenAm]
-        } else if hour < 20 {
-            let sevenFiftyNine = calendar.date(bySettingHour: 19, minute: 59, second: 0, of: date)!
-            let eightPm = sevenFiftyNine.addingTimeInterval(60.0)
-            let elevenFiftyNine = sevenFiftyNine.addingTimeInterval(fourHours)
-            return [date, sevenFiftyNine, eightPm, elevenFiftyNine]
-        } else {
-            let elevenFiftyNine = calendar.date(bySettingHour: 23, minute: 59, second: 0, of: date)!
-            let oneFiftyNineAm = elevenFiftyNine.addingTimeInterval(fourHours)
-            return [date, elevenFiftyNine, oneFiftyNineAm]
-        }
     }
 }

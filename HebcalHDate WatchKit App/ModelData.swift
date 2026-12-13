@@ -10,16 +10,18 @@
 
 import Foundation
 import HebcalWatchCore
+import Observation
 import WidgetKit
 import os
 
-final class ModelData: ObservableObject {
+@Observable
+final class ModelData {
     static let shared = ModelData()
 
     /// Changing a setting persists it to the App Group suite (where the
     /// widget extension reads it), rebuilds the list and reloads the
     /// complications.
-    @Published var settings: HebcalSettings {
+    var settings: HebcalSettings {
         didSet {
             guard settings != oldValue else { return }
             Logger.model.debug("settings il=\(self.settings.il) lang=\(self.settings.lang.rawValue) dafyomi=\(self.settings.dafyomi)")
@@ -39,17 +41,17 @@ final class ModelData: ObservableObject {
     let locationManager = LocationManager()
     /// Set when the user turns on location: the first fix may also switch
     /// on the Israel schedule.
-    private var awaitingFirstLocation = false
+    @ObservationIgnored private var awaitingFirstLocation = false
 
-    @Published private(set) var todayDateItem: DateItem
+    private(set) var todayDateItem: DateItem
     /// The calendar list: two weeks of days, then a link per month.
-    @Published private(set) var dateItems: [DateItem] = []
-    @Published private(set) var dateMonths: [DateMonth] = []
+    private(set) var dateItems: [DateItem] = []
+    private(set) var dateMonths: [DateMonth] = []
 
-    private var formatter: HebcalFormatter
+    @ObservationIgnored private var formatter: HebcalFormatter
     /// Start of the day the list was built for; nil forces a rebuild.
-    private var listDay: Date?
-    private var currentTimeZone = TimeZone.current
+    @ObservationIgnored private var listDay: Date?
+    @ObservationIgnored private var currentTimeZone = TimeZone.current
 
     private init() {
         let fakeDateChanged = DebugClock.setFakeDate(UserDefaults.standard.string(forKey: "FakeDate"))
@@ -134,10 +136,4 @@ final class ModelData: ObservableObject {
     private func reloadComplications() {
         WidgetCenter.shared.reloadAllTimelines()
     }
-}
-
-extension Logger {
-    private static let subsystem = "com.hebcal.HebcalHDate.watchkitapp"
-    static let model = Logger(subsystem: subsystem, category: "Model")
-    static let app = Logger(subsystem: subsystem, category: "App")
 }

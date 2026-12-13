@@ -1,5 +1,5 @@
 //
-//  CandleTimes.swift
+//  HebcalFormatter+Zmanim.swift
 //  HebcalWatchCore
 //
 //  Sunset, candle-lighting, Havdalah and Chanukah candle times, when the
@@ -14,117 +14,6 @@
 
 import Foundation
 import Hebcal
-
-/// Where the watch was when the app last got a location fix. Rounded to
-/// about a kilometer: plenty for sunset, and no more precise than needed.
-public struct GeoPoint: Hashable, Codable, Sendable {
-    public var latitude: Double
-    public var longitude: Double
-    /// The time zone the watch was in; times are only computed while the
-    /// watch is still in it (see `HebcalFormatter.zmanimLocation`).
-    public var timeZoneIdentifier: String
-
-    public init(latitude: Double, longitude: Double, timeZoneIdentifier: String) {
-        self.latitude = (latitude * 100).rounded() / 100
-        self.longitude = (longitude * 100).rounded() / 100
-        self.timeZoneIdentifier = timeZoneIdentifier
-    }
-
-    var timeZone: TimeZone { TimeZone(identifier: timeZoneIdentifier) ?? .current }
-
-    /// Israel's time zone covers Israel only (the Palestinian territories
-    /// are Asia/Gaza and Asia/Hebron); Asia/Tel_Aviv is an old alias.
-    static func isIsrael(timeZoneIdentifier: String) -> Bool {
-        timeZoneIdentifier == "Asia/Jerusalem" || timeZoneIdentifier == "Asia/Tel_Aviv"
-    }
-
-    var isInIsrael: Bool { Self.isIsrael(timeZoneIdentifier: timeZoneIdentifier) }
-
-    /// Great-circle distance in kilometers.
-    func distance(to other: GeoPoint) -> Double {
-        let radians = Double.pi / 180
-        let dLat = (other.latitude - latitude) * radians
-        let dLon = (other.longitude - longitude) * radians
-        let a = sin(dLat / 2) * sin(dLat / 2)
-            + cos(latitude * radians) * cos(other.latitude * radians) * sin(dLon / 2) * sin(dLon / 2)
-        return 6371 * 2 * atan2(sqrt(a), sqrt(1 - a))
-    }
-
-    /// Cities with their own candle-lighting custom, and how close counts
-    /// as being there.
-    private static let candleLightingCities: [(center: GeoPoint, radiusKm: Double, minutes: Int)] = [
-        (GeoPoint(latitude: 31.778, longitude: 35.235, timeZoneIdentifier: "Asia/Jerusalem"), 15, 40),  // Jerusalem
-        (GeoPoint(latitude: 32.794, longitude: 34.990, timeZoneIdentifier: "Asia/Jerusalem"), 10, 30),  // Haifa
-        (GeoPoint(latitude: 32.571, longitude: 34.954, timeZoneIdentifier: "Asia/Jerusalem"), 5, 30),   // Zikhron Ya'akov
-    ]
-
-    /// Minutes before sunset to light candles here: 40 in Jerusalem, 30 in
-    /// Haifa and Zikhron Ya'akov, 20 elsewhere in Israel, 18 outside it.
-    /// It's the local custom, so it goes by where the watch is, not by the
-    /// user's Israel/Diaspora schedule.
-    public var defaultCandleLightingMinutes: Int {
-        for city in Self.candleLightingCities where distance(to: city.center) <= city.radiusKm {
-            return city.minutes
-        }
-        return isInIsrael ? 20 : 18
-    }
-}
-
-/// When Havdalah (and candle lighting on the second night of Yom Tov) is.
-public enum HavdalahSetting: Hashable, Codable, Sendable {
-    /// When the sun is this many degrees below the horizon, e.g. 8.5.
-    case degrees(Double)
-    /// This many minutes after sunset, e.g. 42, 50 or 72.
-    case minutes(Int)
-
-    public static let `default` = HavdalahSetting.degrees(8.5)
-
-    var opinion: HavdalahOpinion {
-        switch self {
-        case .degrees(let angle): return .degreesBelowHorizon(angle: angle)
-        case .minutes(let minutes): return .minutesAfterSunset(minutes: minutes)
-        }
-    }
-}
-
-/// A candle-lighting, Havdalah or Chanukah candle time.
-public struct ZmanEvent: Hashable, Codable, Sendable {
-    public enum Kind: String, Hashable, Codable, Sendable {
-        case candleLighting, havdalah, chanukah
-    }
-
-    public var kind: Kind
-    public var time: Date
-    /// "Candle lighting", "Havdalah" or "Chanukah: 3 Candles", translated.
-    public var title: String
-
-    public init(kind: Kind, time: Date, title: String) {
-        self.kind = kind
-        self.time = time
-        self.title = title
-    }
-
-    public var emoji: String {
-        switch kind {
-        case .candleLighting: return "🕯️"
-        case .havdalah: return "✨"
-        case .chanukah: return "🕎"
-        }
-    }
-}
-
-/// The card for a day with candle times: the times, sunset, and a link to
-/// the Omer card on a day of the Omer.
-public struct ZmanimDetail: Hashable, Codable, Sendable {
-    /// The Gregorian date, e.g. "Fri, 2 October" (or "שישי, 2 אוקטובר" in Hebrew).
-    public var title: String
-    /// `title` with the month abbreviated, e.g. "Fri, 2 Oct", for when it doesn't fit.
-    public var shortTitle: String
-    public var events: [ZmanEvent]
-    public var sunset: Date?
-    public var omer: OmerDetail?
-    public var isHebrew: Bool
-}
 
 extension HebcalFormatter {
     private static let candleFlags = HolidayFlags([.LIGHT_CANDLES, .LIGHT_CANDLES_TZEIS,
@@ -153,7 +42,7 @@ extension HebcalFormatter {
     /// (or where the sun doesn't set that day), 8 PM stands in for sunset.
     public func hebrewDate(for date: Date, calendar: Calendar) -> HDate {
         guard let sunset = sunset(on: date, calendar: calendar) else {
-            return Self.hebrewDate(for: date, calendar: calendar)
+            return Self.hebrewDateRollingOverAt8PM(for: date, calendar: calendar)
         }
         let hdate = HDate(date: date, calendar: calendar)
         return date >= sunset ? hdate.next() : hdate
@@ -184,7 +73,7 @@ extension HebcalFormatter {
         }
         var localCalendar = Calendar(identifier: .gregorian)
         localCalendar.timeZone = location.timeZone
-        let noon = abs2greg(absdate: hdate.abs(), calendar: localCalendar).addingTimeInterval(12 * 60 * 60)
+        let noon = hdate.noon(in: localCalendar)
         let dow = hdate.dow()
         let isFriday = dow == .FRI
         let isSaturday = dow == .SAT
@@ -253,7 +142,7 @@ extension HebcalFormatter {
         guard !events.isEmpty else {
             return nil
         }
-        let noon = abs2greg(absdate: hdate.abs(), calendar: calendar).addingTimeInterval(12 * 60 * 60)
+        let noon = hdate.noon(in: calendar)
         return ZmanimDetail(title: gregorianTitle(for: noon, calendar: calendar, shortMonth: false),
                             shortTitle: gregorianTitle(for: noon, calendar: calendar, shortMonth: true),
                             events: events,

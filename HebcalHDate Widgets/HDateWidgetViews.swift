@@ -35,13 +35,13 @@ struct HDateCircularView: View {
             VStack(spacing: 0) {
                 Text(entry.hebDayNumber)
                     .offset(x: 0, y: -2)
-                    .foregroundColor(.white)
+                    .foregroundStyle(.white)
                     .font(.system(size: dayFontSize, weight: .semibold))
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                 Text(entry.hebMonthAbbrev)
                     .offset(x: 0, y: -5)
-                    .foregroundColor(goldTint)
+                    .foregroundStyle(.gold)
                     .font(.system(size: monthNameFontSize, weight: .semibold))
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
@@ -59,11 +59,11 @@ struct HDateCornerView: View {
     var body: some View {
         Text(entry.hebDayNumber)
             .widgetCurvesContent()
-            .foregroundColor(.white)
+            .foregroundStyle(.white)
             .lineLimit(1)
             .widgetLabel {
                 Text(entry.hebMonthName)
-                    .foregroundColor(goldTint)
+                    .foregroundStyle(.gold)
             }
     }
 }

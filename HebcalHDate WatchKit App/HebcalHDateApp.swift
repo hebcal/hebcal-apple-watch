@@ -9,14 +9,14 @@ import SwiftUI
 
 @main
 struct HebcalHDateApp: App {
-    @WKApplicationDelegateAdaptor private var appDelegate: ExtensionDelegate
+    @WKApplicationDelegateAdaptor private var appDelegate: AppDelegate
 
-    @StateObject private var modelData = ModelData.shared
+    @State private var modelData = ModelData.shared
 
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environmentObject(modelData)
+                .environment(modelData)
         }
     }
 }

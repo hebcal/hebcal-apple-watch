@@ -11,9 +11,9 @@ import HebcalWatchCore
 /// A list of days, then a link to each of `months` (each another
 /// `HDateList`, via `Screen.month`).
 struct HDateList: View {
-    var items: [DateItem]
+    let items: [DateItem]
     var months: [DateMonth] = []
-    var title: Text
+    let title: Text
 
     var body: some View {
         List {
@@ -42,32 +42,25 @@ struct HDateList: View {
 struct MonthSummaryView: View {
     @ScaledMetric private var smallFontSize: CGFloat = 16
     @ScaledMetric private var largeFontSize: CGFloat = 18
-    var month: DateMonth
+    let month: DateMonth
 
-    private var isHebrew: Bool {
-        month.items.first?.lang == .he
-    }
-    private var chevron: some View {
-        Image(systemName: isHebrew ? "chevron.left" : "chevron.right")
-            .font(.footnote)
-            .foregroundColor(.secondary)
-    }
+    private var isHebrew: Bool { month.isHebrew }
 
     private func hebrewMonthsText(_ text: String) -> some View {
         Text(verbatim: text)
-            .foregroundColor(.secondary)
-            .font(.system(size: smallFontSize, weight: .regular, design: .default))
+            .foregroundStyle(.secondary)
+            .font(.system(size: smallFontSize))
     }
 
     var body: some View {
         HStack {
             if isHebrew {
-                chevron
+                DisclosureChevron(isHebrew: true)
                 Spacer()
             }
             VStack(alignment: isHebrew ? .trailing : .leading, spacing: 0) {
                 Text(verbatim: month.title)
-                    .font(.system(size: largeFontSize, weight: .regular, design: .default))
+                    .font(.system(size: largeFontSize))
                 // Full names at full size if they fit, else abbreviated, else
                 // abbreviated and shrunk to fit.
                 ViewThatFits(in: .horizontal) {
@@ -82,14 +75,14 @@ struct MonthSummaryView: View {
                 if !month.emoji.isEmpty {
                     // Thin spaces (U+2009): a full space spreads them too far.
                     Text(verbatim: month.emoji.joined(separator: "\u{2009}"))
-                        .font(.system(size: smallFontSize, weight: .regular, design: .default))
+                        .font(.system(size: smallFontSize))
                 }
             }
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             if !isHebrew {
                 Spacer()
-                chevron
+                DisclosureChevron(isHebrew: false)
             }
         }
     }
@@ -110,5 +103,5 @@ struct MonthSummaryView: View {
                 }
             }
     }
-    .environmentObject(modelData)
+    .environment(modelData)
 }

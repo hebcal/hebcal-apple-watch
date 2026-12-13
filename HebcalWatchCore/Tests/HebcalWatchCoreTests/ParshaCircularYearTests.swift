@@ -49,7 +49,7 @@ extension HebcalWatchCoreTests {
                 if isShabbat {
                     dateCell = "**\(dateCell)**"
                 }
-                let hdate = HebcalFormatter.hebrewDate(for: day, calendar: calendar)
+                let hdate = HebcalFormatter.hebrewDateRollingOverAt8PM(for: day, calendar: calendar)
                 let cells = formatters.map { formatter in
                     render(ParshaCircularLayout(entry: HebcalEntry(date: day, formatter: formatter,
                                                                    calendar: calendar)))

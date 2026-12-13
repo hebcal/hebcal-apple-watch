@@ -19,7 +19,7 @@ import Foundation
 enum Abbreviations {
     /// Normalizes a translated name (’ → ') for lookup in these tables.
     static func tableKey(_ name: String) -> String {
-        return name.replacingOccurrences(of: "’", with: "'")
+        name.replacingOccurrences(of: "’", with: "'")
     }
 
     /// Holiday names short enough for the narrow complication families.
@@ -119,6 +119,18 @@ enum Abbreviations {
         // ashk
         "Teves": nil,
     ]
+
+    /// The `month` abbreviation of a translated month name, or the name
+    /// itself when it fits as is (or isn't in the table, e.g. Hebrew).
+    static func shortMonth(_ name: String) -> String {
+        (month[tableKey(name)] ?? nil) ?? name
+    }
+
+    /// The `monthTiny` abbreviation of a translated month name, else its
+    /// `shortMonth`.
+    static func tinyMonth(_ name: String) -> String {
+        monthTiny[tableKey(name)] ?? shortMonth(name)
+    }
 
     // Tighter abbreviations used by the extra-large equivalent
     // (now: same fallback when even the short form is too wide).

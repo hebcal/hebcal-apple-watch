@@ -9,24 +9,24 @@ import SwiftUI
 import Hebcal
 
 struct SettingsView: View {
-    @EnvironmentObject var modelData: ModelData
+    @Environment(ModelData.self) private var modelData
 
-    var langFooter: String {
+    private var langFooter: String {
         switch modelData.settings.lang {
-        case .en: return "e.g. “Sukkot”"
-        case .ashkenazi: return "e.g. “Sukkos”"
-        case .he: return "e.g. \"סוכות\""
-        default: return ""
+        case .en: "e.g. “Sukkot”"
+        case .ashkenazi: "e.g. “Sukkos”"
+        case .he: "e.g. \"סוכות\""
+        default: ""
         }
     }
 
-    var ilFooter: LocalizedStringKey {
+    private var ilFooter: LocalizedStringKey {
         modelData.settings.il
             ? "Holidays and Torah readings follow the Israel schedule"
             : "Holidays and Torah readings follow the Diaspora schedule"
     }
 
-    var locationFooter: LocalizedStringKey {
+    private var locationFooter: LocalizedStringKey {
         if modelData.locationManager.isDenied {
             return "Location access is off for Hebcal. Turn it on in the Settings app under Privacy & Security › Location Services"
         }
@@ -36,6 +36,7 @@ struct SettingsView: View {
     }
 
     var body: some View {
+        @Bindable var modelData = modelData
         Form {
             Section {
                 Picker("Language", selection: $modelData.settings.lang) {
@@ -72,6 +73,6 @@ struct SettingsView: View {
 
 #Preview {
     SettingsView()
-        .environmentObject(ModelData.shared)
+        .environment(ModelData.shared)
         .environment(\.locale, .init(identifier: "he"))
 }

@@ -11,7 +11,7 @@ import Hebcal
 import HebcalWatchCore
 
 struct DateItemDetailView: View {
-    var detail: DateItemDetail
+    let detail: DateItemDetail
 
     var body: some View {
         switch detail {
@@ -24,7 +24,7 @@ struct DateItemDetailView: View {
 }
 
 struct ZmanimDetailView: View {
-    var zmanim: ZmanimDetail
+    let zmanim: ZmanimDetail
 
     private var alignment: Alignment {
         zmanim.isHebrew ? .trailing : .leading
@@ -47,10 +47,10 @@ struct ZmanimDetailView: View {
         VStack(alignment: zmanim.isHebrew ? .trailing : .leading, spacing: 0) {
             Text("\(emoji) \(title)")
                 .font(.footnote)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
             Text(time, format: .dateTime.hour().minute())
                 .font(.title3)
-                .foregroundColor(.orange)
+                .foregroundStyle(.orange)
         }
         .frame(maxWidth: .infinity, alignment: alignment)
     }
@@ -58,7 +58,7 @@ struct ZmanimDetailView: View {
     private func header(_ title: String) -> some View {
         Text(title)
             .font(.headline)
-            .foregroundColor(.yellow)
+            .foregroundStyle(.yellow)
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: alignment)
     }
@@ -92,7 +92,7 @@ struct ZmanimDetailView: View {
 }
 
 struct OmerDetailView: View {
-    var omer: OmerDetail
+    let omer: OmerDetail
 
     private func alignment(hebrew: Bool) -> Alignment {
         hebrew ? .trailing : .leading
@@ -135,14 +135,14 @@ struct OmerDetailView: View {
                         ForEach(omer.nightTitles, id: \.self) { title in
                             Text(title)
                                 .font(.headline)
-                                .foregroundColor(.yellow)
+                                .foregroundStyle(.yellow)
                                 .lineLimit(1)
                                 .frame(maxWidth: .infinity, alignment: alignment(hebrew: omer.isHebrew))
                         }
                     }
                     Text(omer.hebrewDate)
                         .font(.footnote)
-                        .foregroundColor(.primary)
+                        .foregroundStyle(.primary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity, alignment: alignment(hebrew: omer.isHebrew))
@@ -151,7 +151,7 @@ struct OmerDetailView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(section.heading)
                             .font(font(.footnote, .footnote, hebrew: omer.isHebrew))
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: alignment(hebrew: omer.isHebrew))
                         ForEach(section.lines, id: \.self) { line in
                             Text(line.text)

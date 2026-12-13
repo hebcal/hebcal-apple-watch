@@ -17,12 +17,14 @@ import WidgetKit
 import Hebcal
 import HebcalWatchCore
 
-/// Accessory rectangular: up to four lines, each shown only when relevant:
+/// Accessory rectangular: at most three lines, each shown only when relevant:
 ///   * header — Hebrew date (+ holiday emoji), shortened via ViewThatFits
 ///   * holiday — today's holiday, long or abbreviated name
 ///   * parsha — Torah icon + this week's parsha; when there's neither a
 ///     parsha nor a holiday today, the upcoming Shabbat holiday instead
-///   * omer — the Omer count during the Omer period
+///   * last line — today's next candle time, else the Omer count
+/// When holiday, parsha and last line all apply, `HebcalEntry`'s `rectangular*`
+/// properties drop the parsha, or on Shabbat the last line.
 struct HebcalRectangularView: View {
     let entry: HebcalEntry
 
@@ -31,27 +33,25 @@ struct HebcalRectangularView: View {
             // Drop the year, then abbreviate the month, before
             // minimumScaleFactor shrinks the text.
             ViewThatFits(in: .horizontal) {
-                Text(entry.richHeaderLong)
-                Text(entry.richHeaderShort)
-                Text(entry.richHeaderAbbrev)
+                Text(entry.rectangularHeaderLong)
+                Text(entry.rectangularHeaderShort)
+                Text(entry.rectangularHeaderAbbrev)
             }
             .font(.headline)
-            .foregroundColor(.primary)
+            .foregroundStyle(.primary)
             .widgetAccentable()
             .lineLimit(1)
             .minimumScaleFactor(0.6)
-            if let holiday = entry.richHoliday {
+            if let holiday = entry.rectangularHoliday {
                 ViewThatFits(in: .horizontal) {
                     Text(holiday)
-                    Text(entry.richHolidayShort ?? holiday)
+                    Text(entry.rectangularHolidayShort ?? holiday)
                 }
-                .foregroundColor(.yellow)
+                .foregroundStyle(.yellow)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             }
-            // This week's parsha; when there's neither a parsha nor a holiday,
-            // the holiday that replaces the upcoming Shabbat's reading.
-            if let parsha = entry.parshaName ?? (entry.richHoliday == nil ? entry.parshaForFallback : nil) {
+            if let parsha = entry.rectangularParsha {
                 HStack {
                     Image("torah-235339")
                         .resizable()
@@ -60,22 +60,22 @@ struct HebcalRectangularView: View {
                     Text(parsha)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                        .foregroundColor(goldTint)
+                        .foregroundStyle(.gold)
                 }
                 // Hebrew: Torah icon on the right, at the leading edge.
                 .environment(\.layoutDirection, entry.isHebrew ? .rightToLeft : .leftToRight)
             }
             // A candle time takes the Omer's line: there's no room for both.
-            if let zman = entry.zmanim.first {
-                Text("\(entry.zmanim.map(\.emoji).joined()) \(zman.time, format: .dateTime.hour().minute())")
+            if let zman = entry.rectangularZmanim.first {
+                Text("\(entry.rectangularZmanim.map(\.emoji).joined()) \(zman.time, format: .dateTime.hour().minute())")
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .foregroundColor(.orange)
-            } else if let omer = entry.omerToday {
+                    .foregroundStyle(.orange)
+            } else if let omer = entry.rectangularOmer {
                 Text(omer)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: entry.isHebrew ? .trailing : .leading)
@@ -147,6 +147,13 @@ struct HebcalWidgetEntryView: View {
     HebcalWidget()
 } timeline: {
     HebcalProvider.entry(for: previewNoon(year: 2026, month: 12, day: 4), settings: previewZmanimSettings)
+}
+
+// Shabbat, 8th day of Chanukah: Chanukah and Miketz, no Havdalah time.
+#Preview("Chanukah Shabbat Havdalah — Rectangular", as: .accessoryRectangular) {
+    HebcalWidget()
+} timeline: {
+    HebcalProvider.entry(for: previewNoon(year: 2026, month: 12, day: 12), settings: previewZmanimSettings)
 }
 
 // A Friday of the Omer: candle lighting takes the Omer's line.

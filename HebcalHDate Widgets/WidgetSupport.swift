@@ -2,18 +2,17 @@
 //  WidgetSupport.swift
 //  HebcalHDate Widgets
 //
-//  Shared by the widget view files: the gold tint, and the helpers the
-//  #Previews use to build entries for a given date.
+//  Shared by the widget view files: the helpers the #Previews use to build
+//  entries for a given date. (The gold color, `.gold`, is in
+//  Color+Hebcal.swift, shared with the app.)
 //
 
 import SwiftUI
 import Hebcal
 import HebcalWatchCore
 
-let goldTint = Color(red: 1.0, green: 0.75, blue: 0.0)
-
 #if DEBUG
-/// Noon local time on the given Gregorian date, so `makeHDate`'s 8pm
+/// Noon local time on the given Gregorian date, so the 8 PM (or sunset)
 /// day-rollover never pushes the preview onto the next Hebrew day.
 func previewNoon(year: Int, month: Int, day: Int) -> Date {
     var components = DateComponents()

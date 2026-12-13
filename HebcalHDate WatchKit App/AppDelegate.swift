@@ -1,5 +1,5 @@
 //
-//  ExtensionDelegate.swift
+//  AppDelegate.swift
 //  HebcalHDate WatchKit App
 //
 //  Created by Michael Radwin on 9/12/21.
@@ -13,8 +13,9 @@ import os
 // Bundle identifier of the widget extension that hosts the migrated widgets.
 private let widgetExtensionBundleIdentifier = "com.hebcal.HebcalHDate.watchkitapp.widgets"
 
-// The app's extension delegate.
-class ExtensionDelegate: NSObject, WKApplicationDelegate {
+/// The app's delegate: background refresh, and the one-time ClockKit →
+/// WidgetKit complication migration.
+final class AppDelegate: NSObject, WKApplicationDelegate {
     // MARK: - Delegate Methods
 
     // Called when a background task occurs.
@@ -30,7 +31,7 @@ class ExtensionDelegate: NSObject, WKApplicationDelegate {
                 model.checkTimeZone()
                 model.updateDateItems()
                 // Schedule the next background update.
-                scheduleBackgroundRefreshTasks()
+                Self.scheduleBackgroundRefresh()
                 // Mark the task as ended, and request an updated snapshot, if necessary.
                 backgroundTask.setTaskCompletedWithSnapshot(true)
             case let snapshotTask as WKSnapshotRefreshBackgroundTask:
@@ -54,7 +55,7 @@ class ExtensionDelegate: NSObject, WKApplicationDelegate {
 // a WidgetKit build that lacked this migrator have missed the window and must
 // re-add complications by hand; only users still on the old ClockKit version
 // benefit from this on their next update.
-extension ExtensionDelegate: CLKComplicationWidgetMigrator {
+extension AppDelegate: CLKComplicationWidgetMigrator {
     func widgetConfiguration(
         from complicationDescriptor: CLKComplicationDescriptor
     ) async -> CLKComplicationWidgetMigrationConfiguration? {
@@ -65,19 +66,23 @@ extension ExtensionDelegate: CLKComplicationWidgetMigrator {
     }
 }
 
-// Schedule the next background refresh task.
+// MARK: - Background refresh
 
-private let backgroundRefreshInterval = 2.0 * 60.0 * 60.0
-func scheduleBackgroundRefreshTasks() {
-    let refreshTime = Date().advanced(by: backgroundRefreshInterval)
-    WKApplication.shared().scheduleBackgroundRefresh(
-        withPreferredDate: refreshTime,
-        userInfo: nil
-    ) { error in
-        if let error {
-            Logger.app.error("Couldn't schedule a background refresh: \(error.localizedDescription)")
-        } else {
-            Logger.app.debug("Scheduled the next background refresh task.")
+extension AppDelegate {
+    private static let backgroundRefreshInterval: TimeInterval = 2 * 60 * 60
+
+    /// Asks watchOS to wake the app in about two hours, to keep the date
+    /// list current and notice a time zone change.
+    static func scheduleBackgroundRefresh() {
+        WKApplication.shared().scheduleBackgroundRefresh(
+            withPreferredDate: Date(timeIntervalSinceNow: backgroundRefreshInterval),
+            userInfo: nil
+        ) { error in
+            if let error {
+                Logger.app.error("Couldn't schedule a background refresh: \(error.localizedDescription)")
+            } else {
+                Logger.app.debug("Scheduled the next background refresh task.")
+            }
         }
     }
 }
