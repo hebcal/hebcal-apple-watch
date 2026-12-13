@@ -139,8 +139,16 @@ extension HebcalEntry {
         var rectangularHolidayShort: String? = nil
         var omerIsRedundant = false
         if let ev = formatter.holidayToDisplay(on: hdate, specialShabbat: true) {
-            rectangularHoliday = formatter.holidayName(ev, abbreviated: false)
-            rectangularHolidayShort = formatter.holidayName(ev, abbreviated: true)
+            if ev.desc.hasPrefix("Chanukah") {
+                // Count days as the inline complication does ("Chanukah
+                // Day 3", not "Chanukah: 4 Candles"); the header has the 🕎.
+                let name = formatter.holidayName(ev, abbreviated: true, textOnly: true)
+                rectangularHoliday = name
+                rectangularHolidayShort = name
+            } else {
+                rectangularHoliday = formatter.holidayName(ev, abbreviated: false)
+                rectangularHolidayShort = formatter.holidayName(ev, abbreviated: true)
+            }
             omerIsRedundant = ev.desc == "Lag BaOmer"
             if let emoji = HebcalFormatter.emoji(for: [ev]) {
                 rectangularHeaderSuffix = " " + emoji

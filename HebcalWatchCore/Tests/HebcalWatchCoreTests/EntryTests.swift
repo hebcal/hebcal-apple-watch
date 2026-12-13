@@ -71,6 +71,15 @@ extension HebcalWatchCoreTests {
                     == entry(2026, 10, 7).inlineTiers(textOnly: false))
         }
 
+        // The rectangular widget counts Chanukah days like the inline one.
+        @Test func rectangularChanukahCountsDays() {
+            let e = entry(2026, 12, 10)   // 30 Kislev, Chanukah: 7 Candles
+            #expect(e.rectangularHoliday == "Chanukah Day 6")
+            #expect(e.rectangularHolidayShort == "Chanukah Day 6")
+            #expect(e.rectangularHeaderShort == "30 Kislev 🕎")
+            #expect(entry(2026, 12, 7, .he).rectangularHoliday == "חנוכה יום ג׳")
+        }
+
         @Test func rectangularHolidayIncludesUpcomingSpecialShabbat() {
             let e = entry(2026, 9, 16)   // Wednesday before Shabbat Shuva
             #expect(e.rectangularHoliday == "Shabbat Shuva")
