@@ -12,8 +12,10 @@ import HebcalWatchCore
 
 /// Accessory circular for Torah portion: 1 or 2 stacked lines. Which
 /// layout is used is decided (and unit-tested) in ParshaCircularLayout.
+/// `textOnly` drops emoji, which a tinted face turns into solid shapes.
 struct ParshaCircularView: View {
     let entry: HebcalEntry
+    let textOnly: Bool
     // Starting sizes; minimumScaleFactor shrinks long names to fit the circle.
     @ScaledMetric private var holidayFontSize: CGFloat = 24
     @ScaledMetric private var singleLineFontSize: CGFloat = 17
@@ -26,7 +28,7 @@ struct ParshaCircularView: View {
     @ScaledMetric private var emojiFontSize: CGFloat = 13
 
     var body: some View {
-        switch ParshaCircularLayout(entry: entry) {
+        switch ParshaCircularLayout(entry: entry, textOnly: textOnly) {
         case let .twoLines(first, second):
             // Each line is sized on its own, so a short one such as "ד׳"
             // under "חנוכה" stays large while only a long one shrinks.
@@ -132,7 +134,7 @@ struct ParshaWidgetEntryView: View {
     var body: some View {
         switch family {
         case .accessoryCircular:
-            ParshaCircularView(entry: entry)
+            ParshaCircularView(entry: entry, textOnly: renderingMode != .fullColor)
         case .accessoryInline:
             ParshaInlineView(entry: entry, textOnly: renderingMode != .fullColor)
         default:

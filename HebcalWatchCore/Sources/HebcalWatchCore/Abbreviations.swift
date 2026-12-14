@@ -86,9 +86,10 @@ enum Abbreviations {
     /// Overrides `holiday` for faces that tint text a single color (any
     /// `widgetRenderingMode` but full color), where an emoji such as 🕎
     /// becomes a solid block. Only entries whose `holiday` abbreviation
-    /// uses emoji need one.
+    /// uses emoji need one. No colon on the first night, like the Hebrew
+    /// ("חנוכה א׳ נר"), so the Parsha circular's two lines split cleanly.
     static let holidayTextOnly: [String: String] = [
-        "Chanukah: 1 Candle": "Chanukah: 1 Candle",
+        "Chanukah: 1 Candle": "Chanukah 1 Candle",
         "Chanukah: 2 Candles": "Chanukah Day 1",
         "Chanukah: 3 Candles": "Chanukah Day 2",
         "Chanukah: 4 Candles": "Chanukah Day 3",

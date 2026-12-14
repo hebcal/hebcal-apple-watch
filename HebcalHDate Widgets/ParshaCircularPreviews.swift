@@ -40,6 +40,32 @@ import WidgetKit
     parshaPreview(2026, 12, 8, lang: .he)
 }
 
+// What a tinted face shows (no emoji), compare with the full-color
+// previews above. The canvas can't switch a widget's rendering mode, so
+// this preview-only widget forces the tinted layouts.
+struct TintedParshaCircularPreviewWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "previewTintedParshaCircular", provider: HebcalProvider()) { entry in
+            ParshaCircularView(entry: entry, textOnly: true)
+                .containerBackground(.fill.tertiary, for: .widget)
+        }
+        .supportedFamilies([.accessoryCircular])
+    }
+}
+
+#Preview("Parsha circular Chanukah day 4 — tinted", as: .accessoryCircular) {
+    TintedParshaCircularPreviewWidget()
+} timeline: {
+    parshaPreview(2026, 12, 8)
+}
+
+// Purim without the 🎭️📜 below it.
+#Preview("Parsha circular Purim — tinted", as: .accessoryCircular) {
+    TintedParshaCircularPreviewWidget()
+} timeline: {
+    parshaPreview(2027, 3, 23)
+}
+
 // Shabbat Shuva on Shabbat itself: shows the weekly parsha (Ha'azinu),
 // not the special Shabbat name.
 #Preview("Parsha circular Shabbat Shuva", as: .accessoryCircular) {

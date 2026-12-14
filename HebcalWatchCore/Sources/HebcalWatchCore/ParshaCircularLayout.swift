@@ -24,12 +24,16 @@ public enum ParshaCircularLayout: Equatable, Sendable {
     /// week before), so it reads as a Torah portion, not today's holiday.
     case parsha(String)
 
-    public init(entry: HebcalEntry) {
-        let parts = entry.parshaParts
+    /// With `textOnly`, for faces that tint everything one color (any
+    /// rendering mode but full color), never an emoji layout, since emoji
+    /// turn into solid shapes there: Chanukah is spelled out on two lines
+    /// ("Chanukah" / "Day 3"), and Purim is its name alone, without 🎭️📜.
+    public init(entry: HebcalEntry, textOnly: Bool = false) {
+        let parts = textOnly ? entry.parshaPartsTextOnly : entry.parshaParts
         if parts.count >= 2 {
             self = Self.isEmojiOnly(parts[0]) ? .emojiAbove(parts[0], parts[1])
                 : .twoLines(parts[0], parts[1])
-        } else if let emoji = entry.parshaEmoji {
+        } else if !textOnly, let emoji = entry.parshaEmoji {
             self = .holidayWithEmoji(parts.first ?? "", emoji)
         } else if entry.parshaShowsHoliday {
             self = .holiday(parts.first ?? "")

@@ -40,6 +40,23 @@ extension HebcalWatchCoreTests {
             #expect(ParshaCircularLayout(entry: entry(y, m, d, lang)) == expected)
         }
 
+        /// Tinted faces: no emoji layouts. Everything else is as in full color.
+        @Test(arguments: [
+            (2026, 12, 4, TranslationLang.en, ParshaCircularLayout.twoLines("Chanukah", "1 Candle")),
+            (2026, 12, 7, .en, .twoLines("Chanukah", "Day 3")),
+            (2026, 12, 7, .ashkenazi, .twoLines("Chanukah", "Day 3")),
+            (2026, 12, 7, .he, .twoLines("חנוכה", "יום ג׳")),
+            (2027, 3, 23, .en, .holiday("Purim")),
+            (2026, 9, 21, .en, .holiday("Y.K.")),
+            (2026, 9, 22, .en, .parsha("Sukkot")),
+            (2026, 10, 15, .en, .parsha("Noach")),
+            (2026, 9, 19, .en, .twoLines("Ha’", "azinu")),
+        ])
+        func parshaCircularLayoutTextOnly(y: Int, m: Int, d: Int, lang: TranslationLang,
+                                          expected: ParshaCircularLayout) {
+            #expect(ParshaCircularLayout(entry: entry(y, m, d, lang), textOnly: true) == expected)
+        }
+
         @Test(arguments: [
             ("🕎", true), ("🍏🍯", true),
             ("Day 4", false), ("4", false), ("חנוכה", false), ("", false),

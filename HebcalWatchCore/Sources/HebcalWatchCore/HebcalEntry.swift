@@ -40,6 +40,7 @@ public struct HebcalEntry: Sendable {
     //   displaces it (e.g. "Sukkot").
     public let parshaShowsHoliday: Bool    // true when a holiday of today replaces the parsha
     public let parshaParts: [String]       // 1 or 2 elements for stacked layouts
+    public let parshaPartsTextOnly: [String] // parshaParts without emoji: "Chanukah" / "Day 3", not "🕎" / "Day 3"
     // Shown below a one-line holiday of today in place of the Torah icon:
     // "Purim" with 🎭️📜. Never set for an upcoming holiday's reading (e.g.
     // "Sukkot" the week before), which keeps the Torah icon so it doesn't
@@ -166,9 +167,11 @@ extension HebcalEntry {
         self.parshaForFallback = parshaForFallback
         self.isShabbatWithParsha = isShabbatWithParsha
         self.parshaShowsHoliday = holidayToday != nil
-        self.parshaParts = holidayTodayShort.map { Abbreviations.splitParsha($0) }
+        let parshaParts = holidayTodayShort.map { Abbreviations.splitParsha($0) }
             ?? parshaName.map { Abbreviations.splitParsha($0) }
             ?? [fallbackShort]
+        self.parshaParts = parshaParts
+        self.parshaPartsTextOnly = holidayTodayTextOnly.map { Abbreviations.splitParsha($0) } ?? parshaParts
         self.parshaEmoji = holidayToday?.emoji
         self.parshaPrefixed = holidayTodayName ?? "\(parshaPrefix) \(parshaForFallback)"
         self.parshaShort = holidayTodayShort ?? parshaForFallback
