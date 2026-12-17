@@ -38,12 +38,12 @@ extension HebcalWatchCoreTests {
 
         /// Every parsha as Sedra spells it (after tableKey) should have a
         /// hyphenation entry, so that a missing one is a deliberate choice.
-        @Test(arguments: [TranslationLang.en, .ashkenazi])
-        func everySingleWordParshaIsInHyphenationTable(lang: TranslationLang) {
+        @Test(arguments: [TranslationLanguage.en, .ashkenazi])
+        func everySingleWordParshaIsInHyphenationTable(lang: TranslationLanguage) {
             let formatter = formatter(lang)
             var missing = Set<String>()
             for offset in 0..<(3 * 7 * 55) where offset % 7 == 0 {
-                let hdate = HDate(absdate: HDate(yy: 5787, mm: .TISHREI, dd: 1).abs() + Int64(offset))
+                let hdate = HDate(year: 5787, month: .tishrei, day: 1).advanced(by: offset)
                 guard let parsha = formatter.parsha(on: hdate) else { continue }
                 let key = Abbreviations.tableKey(parsha)
                 if !key.contains(where: { $0 == " " || $0 == "-" }) && Abbreviations.parshaHyphenation[key] == nil {

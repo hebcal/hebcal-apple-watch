@@ -22,7 +22,7 @@ extension HebcalWatchCoreTests {
             assertSnapshot(report, named: "parsha-circular-\(il ? "israel" : "diaspora").md")
         }
 
-        static let languages: [(name: String, lang: TranslationLang)] = [
+        static let languages: [(name: String, lang: TranslationLanguage)] = [
             ("Sephardic", .en), ("Ashkenazi", .ashkenazi), ("Hebrew", .he),
         ]
 

@@ -28,7 +28,7 @@ public enum DateItemDetail: Hashable, Codable, Sendable {
 
 public struct DateItem: Hashable, Codable, Identifiable, Sendable {
     public var id: Int
-    public var lang: TranslationLang
+    public var lang: TranslationLanguage
     public var dow: String
     public var gregDay: Int
     public var gregMonth: String
@@ -55,7 +55,7 @@ public struct DateItem: Hashable, Codable, Identifiable, Sendable {
     public var zmanim: [ZmanEvent]
     public var detail: DateItemDetail?
 
-    public init(id: Int, lang: TranslationLang, dow: String, gregDay: Int, gregMonth: String,
+    public init(id: Int, lang: TranslationLanguage, dow: String, gregDay: Int, gregMonth: String,
                 gregYear: Int, hebrewDate: String, parsha: String?, holidays: [String],
                 emoji: String?, omer: String?, dafyomi: String?,
                 zmanim: [ZmanEvent] = [], detail: DateItemDetail? = nil,

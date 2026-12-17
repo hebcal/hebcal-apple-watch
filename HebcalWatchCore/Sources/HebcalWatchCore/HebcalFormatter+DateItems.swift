@@ -26,7 +26,7 @@ extension HebcalFormatter {
     /// abbreviated ("Wed night, 19 May" / "ד׳ בלילה, 19 מאי").
     func nightTitles(for hdate: HDate, calendar: Calendar) -> [String] {
         let names = gregorianNames
-        let c = calendar.dateComponents([.weekday, .month, .day, .year], from: hdate.prev().noon(in: calendar))
+        let c = calendar.dateComponents([.weekday, .month, .day, .year], from: hdate.previous().noon(in: calendar))
         let weekday = c.weekday!
         let dayMonth = "\(c.day!) \(names.month(c.month!))"
         func night(_ dow: String) -> String { isHebrew ? "\(dow) בלילה" : "\(dow) night" }
@@ -48,7 +48,7 @@ extension HebcalFormatter {
         let year = components.year!
         let day = components.day!
         let hdate = HDate(date: date, calendar: calendar)
-        let isRoshHashana = hdate.mm == .TISHREI && hdate.dd == 1
+        let isRoshHashana = hdate.month == .tishrei && hdate.day == 1
         let events = holidays(on: hdate)
         let currentYear = calendar.component(.year, from: now)
         let zmanimDetail = zmanimDetail(on: hdate, calendar: calendar)
@@ -60,7 +60,7 @@ extension HebcalFormatter {
         let longMonth = names.month(month)
         let shortMonth = names.shortMonth(month)
         return DateItem(
-            id: (hdate.yy * 10000) + (hdate.mm.rawValue * 100) + hdate.dd,
+            id: (hdate.year * 10000) + (hdate.month.rawValue * 100) + hdate.day,
             lang: lang,
             dow: names.weekday(weekday),
             gregDay: day,
@@ -105,16 +105,15 @@ extension HebcalFormatter {
         }
         var months: [DateMonth] = []
         let today = HDate(date: date, calendar: calendar)
-        let endAbs = today.abs() + Int64(daysInYear(year: today.yy))
+        let end = today.advanced(by: HDate.daysInYear(today.year))
         let hasZmanim = zmanimLocation(calendar: calendar) != nil
-        for abs in greg2abs(date: current)...endAbs {
-            let hdate = HDate(absdate: abs)
-            let isShabbat = hdate.dow() == .SAT
+        for hdate in HDate(date: current)...end {
+            let isShabbat = hdate.dayOfWeek == .saturday
             let events = holidays(on: hdate)
-            guard isShabbat || !events.isEmpty || (hdate.dow() == .FRI && hasZmanim) else {
+            guard isShabbat || !events.isEmpty || (hdate.dayOfWeek == .friday && hasZmanim) else {
                 continue
             }
-            let greg = hdate.greg()
+            let greg = hdate.date()
             let item = dateItem(for: greg, calendar: calendar, now: date,
                                 showYear: false, forceParsha: isShabbat)
             let c = calendar.dateComponents([.year, .month], from: greg)
@@ -144,19 +143,19 @@ extension HebcalFormatter {
         let first = HDate(date: interval.start, calendar: calendar)
         let last = HDate(date: interval.end.addingTimeInterval(-1), calendar: calendar)
         func name(_ hdate: HDate) -> String {
-            let name = lookupTranslation(str: hdate.monthName(), lang: lang)
+            let name = lookupTranslation(hdate.monthName, language: lang)
             guard abbreviated, lang != .he, lang != .heNikud else {
                 return name
             }
             return Abbreviations.shortMonth(name)
         }
-        if first.yy != last.yy {
-            return "\(name(first)) \(number(first.yy)) – \(name(last)) \(number(last.yy))"
+        if first.year != last.year {
+            return "\(name(first)) \(number(first.year)) – \(name(last)) \(number(last.year))"
         }
-        if first.mm == last.mm {
-            return "\(name(first)) \(number(first.yy))"
+        if first.month == last.month {
+            return "\(name(first)) \(number(first.year))"
         }
-        return "\(name(first)) – \(name(last)) \(number(last.yy))"
+        return "\(name(first)) – \(name(last)) \(number(last.year))"
     }
 
     /// `dateItemList(from:calendar:)` as one list.

@@ -109,7 +109,7 @@ extension HebcalSettings {
         self.init(
             il: defaults.object(forKey: Key.il) != nil ? defaults.bool(forKey: Key.il)
                 : GeoPoint.isIsrael(timeZoneIdentifier: timeZone.identifier),
-            lang: TranslationLang(rawValue: defaults.integer(forKey: Key.lang)) ?? .en,
+            lang: TranslationLanguage(rawValue: defaults.integer(forKey: Key.lang)) ?? .en,
             dafyomi: defaults.bool(forKey: Key.dafyomi),
             useLocation: defaults.bool(forKey: Key.useLocation),
             location: location,

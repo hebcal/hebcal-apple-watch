@@ -16,8 +16,8 @@ import Foundation
 import Hebcal
 
 extension HebcalFormatter {
-    private static let candleFlags = HolidayFlags([.LIGHT_CANDLES, .LIGHT_CANDLES_TZEIS,
-                                                   .CHANUKAH_CANDLES, .YOM_TOV_ENDS])
+    private static let candleFlags = HolidayFlags([.lightCandles, .lightCandlesTzeis,
+                                                   .chanukahCandles, .yomTovEnds])
 
     /// The location to compute times for, or nil when the user hasn't turned
     /// it on, there's no fix yet, or the watch has since moved to another
@@ -53,7 +53,7 @@ extension HebcalFormatter {
         guard let location = zmanimLocation(calendar: calendar) else {
             return nil
         }
-        return Zmanim.getSunset(for: date, latitude: location.latitude, longitude: location.longitude,
+        return Zmanim.sunset(on: date, latitude: location.latitude, longitude: location.longitude,
                                 timeZone: location.timeZone)
     }
 
@@ -74,17 +74,17 @@ extension HebcalFormatter {
         var localCalendar = Calendar(identifier: .gregorian)
         localCalendar.timeZone = location.timeZone
         let noon = hdate.noon(in: localCalendar)
-        let dow = hdate.dow()
-        let isFriday = dow == .FRI
-        let isSaturday = dow == .SAT
+        let dow = hdate.dayOfWeek
+        let isFriday = dow == .friday
+        let isSaturday = dow == .saturday
 
         var events: [ZmanEvent] = []
         var candles: ZmanEvent?
         for ev in holidays(on: hdate) where !ev.flags.isDisjoint(with: Self.candleFlags) {
             candles = candleEvent(for: ev, on: noon, at: location, isFriday: isFriday, isSaturday: isSaturday)
-            if ev.flags.contains(.CHANUKAH_CANDLES), let shabbatTime = candles?.time {
+            if ev.flags.contains(.chanukahCandles), let shabbatTime = candles?.time {
                 let time = isFriday || isSaturday ? shabbatTime
-                    : Zmanim.getBeinHaShmashosTime(for: noon, latitude: location.latitude,
+                    : Zmanim.beinHashmashos(on: noon, latitude: location.latitude,
                                                    longitude: location.longitude, timeZone: location.timeZone)
                 if let time {
                     events.append(ZmanEvent(kind: .chanukah, time: time,
@@ -112,9 +112,9 @@ extension HebcalFormatter {
         var afterNightfall = isSaturday
         if let ev {
             if !isFriday {
-                if !ev.flags.isDisjoint(with: [.LIGHT_CANDLES_TZEIS, .CHANUKAH_CANDLES]) {
+                if !ev.flags.isDisjoint(with: [.lightCandlesTzeis, .chanukahCandles]) {
                     afterNightfall = true
-                } else if ev.flags.contains(.YOM_TOV_ENDS) {
+                } else if ev.flags.contains(.yomTovEnds) {
                     isHavdalah = true
                     afterNightfall = true
                 }
@@ -123,9 +123,9 @@ extension HebcalFormatter {
             isHavdalah = true
         }
         let time = afterNightfall
-            ? Zmanim.getHavdalahTime(for: noon, latitude: location.latitude, longitude: location.longitude,
+            ? Zmanim.havdalah(on: noon, latitude: location.latitude, longitude: location.longitude,
                                      timeZone: location.timeZone, opinion: settings.havdalah.opinion)
-            : Zmanim.getCandleLightingTime(for: noon, latitude: location.latitude, longitude: location.longitude,
+            : Zmanim.candleLighting(on: noon, latitude: location.latitude, longitude: location.longitude,
                                            timeZone: location.timeZone,
                                            minutesBeforeSunset: candleLightingMinutes(at: location))
         guard let time else {

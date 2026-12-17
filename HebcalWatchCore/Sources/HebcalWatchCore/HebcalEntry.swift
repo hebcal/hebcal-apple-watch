@@ -105,7 +105,7 @@ extension HebcalEntry {
         // Parsha (independent of holiday)
         let parshaName = formatter.parsha(on: hdate)
         let parshaForFallback = formatter.parshaOrHoliday(on: hdate)
-        let parshaPrefix = lookupTranslation(str: "Parashat", lang: lang)
+        let parshaPrefix = lookupTranslation("Parashat", language: lang)
 
         // Today's own holiday (specialShabbat: false, so a weekday before a
         // special Shabbat doesn't pick up "Sh. Shuva"), shown instead of the
@@ -113,7 +113,7 @@ extension HebcalEntry {
         // a regular reading (Shabbat Shuva, Shabbat Rosh Chodesh), which
         // keeps its parsha. Showing "Parashat Sukkot" (the upcoming Shabbat)
         // on a non-Shabbat holiday such as Yom Kippur reads as a mistake.
-        let isShabbatWithParsha = hdate.dow() == .SAT && parshaName != nil
+        let isShabbatWithParsha = hdate.dayOfWeek == .saturday && parshaName != nil
         let holidayToday = isShabbatWithParsha ? nil
             : formatter.holidayToDisplay(on: hdate, specialShabbat: false)
         let holidayTodayName = holidayToday.map { formatter.holidayName($0, abbreviated: false) }
@@ -198,7 +198,7 @@ extension HebcalEntry {
     static func upcomingZmanim(at date: Date, hdate: HDate, formatter: HebcalFormatter,
                                calendar: Calendar) -> [ZmanEvent] {
         let today = HDate(date: date, calendar: calendar)
-        let afterSunset = hdate.abs() != today.abs()
+        let afterSunset = hdate != today
         let candidates = formatter.candleTimes(on: today, calendar: calendar)
             .filter { ($0.time > date || !afterSunset) && calendar.isDate($0.time, inSameDayAs: date) }
         guard let first = candidates.first else {

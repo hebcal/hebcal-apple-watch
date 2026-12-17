@@ -15,50 +15,50 @@ extension HebcalWatchCoreTests {
         @Test func hebrewDateRollsOverAt8PM() {
             let before = HebcalFormatter.hebrewDateRollingOverAt8PM(for: date(2026, 10, 7, hour: 19, minute: 59), calendar: calendar)
             let after = HebcalFormatter.hebrewDateRollingOverAt8PM(for: date(2026, 10, 7, hour: 20), calendar: calendar)
-            #expect(before.dd == 26 && before.mm == .TISHREI)
-            #expect(after.dd == 27 && after.mm == .TISHREI)
+            #expect(before.day == 26 && before.month == .tishrei)
+            #expect(after.day == 27 && after.month == .tishrei)
         }
 
         @Test func dateStrings() {
-            let hdate = HDate(yy: 5787, mm: .TISHREI, dd: 26)
+            let hdate = HDate(year: 5787, month: .tishrei, day: 26)
             #expect(formatter(.en).dateString(hdate, showYear: true) == "26 Tishrei 5787")
             #expect(formatter(.he).dateString(hdate, showYear: false) == "כ״ו תשרי")
         }
 
         @Test(arguments: [
-            (TranslationLang.en, false, "Yom Kippur"), (.en, true, "Y.K."),
+            (TranslationLanguage.en, false, "Yom Kippur"), (.en, true, "Y.K."),
             (.he, false, "יום כפור"), (.he, true, "יוה״כ"),
         ])
-        func yomKippurName(lang: TranslationLang, abbreviated: Bool, expected: String) throws {
+        func yomKippurName(lang: TranslationLanguage, abbreviated: Bool, expected: String) throws {
             let f = formatter(lang)
-            let ev = try #require(f.holidayToDisplay(on: HDate(yy: 5787, mm: .TISHREI, dd: 10), specialShabbat: false))
+            let ev = try #require(f.holidayToDisplay(on: HDate(year: 5787, month: .tishrei, day: 10), specialShabbat: false))
             #expect(f.holidayName(ev, abbreviated: abbreviated) == expected)
         }
 
         @Test func abbreviatedHolidayNames() throws {
             let f = formatter(.en)
             func short(_ mm: HebrewMonth, _ dd: Int, specialShabbat: Bool = false) throws -> String {
-                let ev = try #require(f.holidayToDisplay(on: HDate(yy: 5787, mm: mm, dd: dd), specialShabbat: specialShabbat))
+                let ev = try #require(f.holidayToDisplay(on: HDate(year: 5787, month: mm, day: dd), specialShabbat: specialShabbat))
                 return f.holidayName(ev, abbreviated: true)
             }
-            #expect(try short(.TISHREI, 1) == "R.H. 5787")
-            #expect(try short(.KISLEV, 1) == "R.Ch. Kislev")
-            #expect(try short(.TISHREI, 17) == "Sukkot III")           // (CH''M) dropped
-            #expect(try short(.TISHREI, 5, specialShabbat: true) == "Sh. Shuva")
+            #expect(try short(.tishrei, 1) == "R.H. 5787")
+            #expect(try short(.kislev, 1) == "R.Ch. Kislev")
+            #expect(try short(.tishrei, 17) == "Sukkot III")           // (CH''M) dropped
+            #expect(try short(.tishrei, 5, specialShabbat: true) == "Sh. Shuva")
         }
 
         @Test func hidesYomKippurKatanAndBehab() {
-            let hd = HDate(yy: 5787, mm: .TISHREI, dd: 1)
+            let hd = HDate(year: 5787, month: .tishrei, day: 1)
             for desc in ["Yom Kippur Katan Cheshvan", "Ta'anit BeHaB", "Ta'anit Behab"] {
-                #expect(HebcalFormatter.isHiddenOnWatch(HEvent(hdate: hd, desc: desc, flags: .MINOR_FAST)))
+                #expect(HebcalFormatter.isHiddenOnWatch(HEvent(hdate: hd, desc: desc, flags: .minorFast)))
             }
             for desc in ["Ta'anit Bechorot", "Tzom Gedaliah", "Yom Kippur"] {
-                #expect(!HebcalFormatter.isHiddenOnWatch(HEvent(hdate: hd, desc: desc, flags: .MINOR_FAST)))
+                #expect(!HebcalFormatter.isHiddenOnWatch(HEvent(hdate: hd, desc: desc, flags: .minorFast)))
             }
         }
 
         @Test func specialShabbatOnlyWhenRequested() {
-            let weekdayBeforeShuva = HDate(yy: 5787, mm: .TISHREI, dd: 5)
+            let weekdayBeforeShuva = HDate(year: 5787, month: .tishrei, day: 5)
             #expect(formatter().holidayToDisplay(on: weekdayBeforeShuva, specialShabbat: false) == nil)
             #expect(formatter().holidayToDisplay(on: weekdayBeforeShuva, specialShabbat: true) != nil)
         }
@@ -70,17 +70,17 @@ extension HebcalWatchCoreTests {
         }
 
         @Test func omer() {
-            #expect(formatter().omer(on: HDate(yy: 5787, mm: .NISAN, dd: 15)) == nil)
-            #expect(formatter().omer(on: HDate(yy: 5787, mm: .NISAN, dd: 16)) == "Omer: 1st day")
-            #expect(formatter().omer(on: HDate(yy: 5787, mm: .IYYAR, dd: 18)) == "Omer: 33rd day")
-            #expect(formatter(.he).omer(on: HDate(yy: 5787, mm: .SIVAN, dd: 5)) == "עומר יום 49")
-            #expect(formatter().omer(on: HDate(yy: 5787, mm: .SIVAN, dd: 6)) == nil)
+            #expect(formatter().omer(on: HDate(year: 5787, month: .nisan, day: 15)) == nil)
+            #expect(formatter().omer(on: HDate(year: 5787, month: .nisan, day: 16)) == "Omer: 1st day")
+            #expect(formatter().omer(on: HDate(year: 5787, month: .iyyar, day: 18)) == "Omer: 33rd day")
+            #expect(formatter(.he).omer(on: HDate(year: 5787, month: .sivan, day: 5)) == "עומר יום 49")
+            #expect(formatter().omer(on: HDate(year: 5787, month: .sivan, day: 6)) == nil)
         }
 
         @Test func omerDetail() throws {
-            #expect(formatter().omerDetail(on: HDate(yy: 5787, mm: .NISAN, dd: 15), calendar: calendar) == nil)
-            #expect(formatter().omerDetail(on: HDate(yy: 5787, mm: .SIVAN, dd: 6), calendar: calendar) == nil)
-            let detail = try #require(formatter().omerDetail(on: HDate(yy: 5787, mm: .IYYAR, dd: 13), calendar: calendar))
+            #expect(formatter().omerDetail(on: HDate(year: 5787, month: .nisan, day: 15), calendar: calendar) == nil)
+            #expect(formatter().omerDetail(on: HDate(year: 5787, month: .sivan, day: 6), calendar: calendar) == nil)
+            let detail = try #require(formatter().omerDetail(on: HDate(year: 5787, month: .iyyar, day: 13), calendar: calendar))
             #expect(detail.day == 28)
             #expect(detail.title == "28th day of the Omer")
             #expect(detail.nightTitles ==
@@ -102,7 +102,7 @@ extension HebcalWatchCoreTests {
         }
 
         @Test func omerDetailInHebrew() throws {
-            let detail = try #require(formatter(.he).omerDetail(on: HDate(yy: 5787, mm: .NISAN, dd: 16), calendar: calendar))
+            let detail = try #require(formatter(.he).omerDetail(on: HDate(year: 5787, month: .nisan, day: 16), calendar: calendar))
             #expect(detail.title == "א׳ בעומר")
             #expect(detail.nightTitles ==
                     ["חמישי בלילה, 22 אפריל 2027", "חמישי בלילה, 22 אפריל", "ה׳ בלילה, 22 אפריל"])
@@ -125,7 +125,7 @@ extension HebcalWatchCoreTests {
         }
 
         @Test func parshaReplacedByHoliday() {
-            let beforeSukkot = HDate(yy: 5787, mm: .TISHREI, dd: 11)
+            let beforeSukkot = HDate(year: 5787, month: .tishrei, day: 11)
             #expect(formatter().parsha(on: beforeSukkot) == nil)
             #expect(formatter().parshaOrHoliday(on: beforeSukkot) == "Sukkot")
             #expect(formatter(.he).parshaOrHoliday(on: beforeSukkot) == "סוכות")

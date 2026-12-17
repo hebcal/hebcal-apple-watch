@@ -184,15 +184,15 @@ struct OmerDetailView: View {
     let settings = HebcalSettings(useLocation: true, location: GeoPoint(
         latitude: 40.71, longitude: -74.01, timeZoneIdentifier: TimeZone.current.identifier))
     ZmanimDetailView(zmanim: HebcalFormatter(settings: settings)
-        .zmanimDetail(on: HDate(yy: 5787, mm: .KISLEV, dd: 24), calendar: .current)!)
+        .zmanimDetail(on: HDate(year: 5787, month: .kislev, day: 24), calendar: .current)!)
 }
 
 #Preview("English") {
     OmerDetailView(omer: HebcalFormatter(settings: HebcalSettings(lang: .en))
-        .omerDetail(on: HDate(yy: 5787, mm: .IYYAR, dd: 13), calendar: .current)!)
+        .omerDetail(on: HDate(year: 5787, month: .iyyar, day: 13), calendar: .current)!)
 }
 
 #Preview("Hebrew") {
     OmerDetailView(omer: HebcalFormatter(settings: HebcalSettings(lang: .he))
-        .omerDetail(on: HDate(yy: 5787, mm: .IYYAR, dd: 13), calendar: .current)!)
+        .omerDetail(on: HDate(year: 5787, month: .iyyar, day: 13), calendar: .current)!)
 }

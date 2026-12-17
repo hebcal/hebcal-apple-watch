@@ -15,7 +15,7 @@ extension HebcalWatchCoreTests {
         /// Scenarios from the widget's #Previews, pinned down as assertions.
         @Test(arguments: [
             // Yom Kippur (weekday holiday): the holiday, not "Parashat Sukkot".
-            (2026, 9, 21, TranslationLang.en, ParshaCircularLayout.holiday("Y.K.")),
+            (2026, 9, 21, TranslationLanguage.en, ParshaCircularLayout.holiday("Y.K.")),
             (2026, 9, 21, .he, .holiday("יוה״כ")),
             // Day after YK: the upcoming Shabbat's holiday reading, with the
             // Torah icon rather than the holiday's emoji.
@@ -36,13 +36,13 @@ extension HebcalWatchCoreTests {
             (2027, 2, 23, .he, .parsha("כי תשא")),
             (2027, 3, 24, .en, .twoLines("Shushan", "Purim")),
         ])
-        func parshaCircularLayout(y: Int, m: Int, d: Int, lang: TranslationLang, expected: ParshaCircularLayout) {
+        func parshaCircularLayout(y: Int, m: Int, d: Int, lang: TranslationLanguage, expected: ParshaCircularLayout) {
             #expect(ParshaCircularLayout(entry: entry(y, m, d, lang)) == expected)
         }
 
         /// Tinted faces: no emoji layouts. Everything else is as in full color.
         @Test(arguments: [
-            (2026, 12, 4, TranslationLang.en, ParshaCircularLayout.twoLines("Chanukah", "1 Candle")),
+            (2026, 12, 4, TranslationLanguage.en, ParshaCircularLayout.twoLines("Chanukah", "1 Candle")),
             (2026, 12, 7, .en, .twoLines("Chanukah", "Day 3")),
             (2026, 12, 7, .ashkenazi, .twoLines("Chanukah", "Day 3")),
             (2026, 12, 7, .he, .twoLines("חנוכה", "יום ג׳")),
@@ -52,7 +52,7 @@ extension HebcalWatchCoreTests {
             (2026, 10, 15, .en, .parsha("Noach")),
             (2026, 9, 19, .en, .twoLines("Ha’", "azinu")),
         ])
-        func parshaCircularLayoutTextOnly(y: Int, m: Int, d: Int, lang: TranslationLang,
+        func parshaCircularLayoutTextOnly(y: Int, m: Int, d: Int, lang: TranslationLanguage,
                                           expected: ParshaCircularLayout) {
             #expect(ParshaCircularLayout(entry: entry(y, m, d, lang), textOnly: true) == expected)
         }

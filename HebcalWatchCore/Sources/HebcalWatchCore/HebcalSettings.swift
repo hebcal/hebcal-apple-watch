@@ -13,7 +13,7 @@ public struct HebcalSettings: Equatable, Sendable {
     /// Israel (true) or Diaspora (false) holiday and Torah reading schedule.
     public var il: Bool
     /// Sephardic transliterations (`.en`), Ashkenazi, or Hebrew.
-    public var lang: TranslationLang
+    public var lang: TranslationLanguage
     /// Show the Daf Yomi in the app's date list.
     public var dafyomi: Bool
     /// The user turned on location, for sunset and candle times. Off by
@@ -27,7 +27,7 @@ public struct HebcalSettings: Equatable, Sendable {
     public var candleLightingMinutes: Int?
     public var havdalah: HavdalahSetting
 
-    public init(il: Bool = false, lang: TranslationLang = .en, dafyomi: Bool = false,
+    public init(il: Bool = false, lang: TranslationLanguage = .en, dafyomi: Bool = false,
                 useLocation: Bool = false, location: GeoPoint? = nil,
                 candleLightingMinutes: Int? = nil, havdalah: HavdalahSetting = .default) {
         self.il = il

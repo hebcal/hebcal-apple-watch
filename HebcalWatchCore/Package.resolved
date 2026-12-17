@@ -1,13 +1,13 @@
 {
-  "originHash" : "7ad2da4bd0562e32a21eb1d6f701eda3c4d5f6262fce2e82b7c1f5c60d289742",
+  "originHash" : "f733f7475f17b2757d479316635b49a82d4b0263051879e238077efc89e2e978",
   "pins" : [
     {
       "identity" : "hebcal-swift",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/hebcal/hebcal-swift.git",
       "state" : {
-        "revision" : "a3701a5be3d2f0c3a9ae596451ed7dbdc34b29c0",
-        "version" : "1.1.1"
+        "revision" : "f939048ba8f1439f63c36084803b6974c7120be5",
+        "version" : "2.0.0"
       }
     }
   ],

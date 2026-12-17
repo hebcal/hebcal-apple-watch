@@ -40,9 +40,9 @@ struct SettingsView: View {
         Form {
             Section {
                 Picker("Language", selection: $modelData.settings.lang) {
-                    Text("Sephardic").tag(TranslationLang.en)
-                    Text("Ashkenazi").tag(TranslationLang.ashkenazi)
-                    Text("Hebrew").tag(TranslationLang.he)
+                    Text("Sephardic").tag(TranslationLanguage.en)
+                    Text("Ashkenazi").tag(TranslationLanguage.ashkenazi)
+                    Text("Hebrew").tag(TranslationLanguage.he)
                 }
             } footer: {
                 Text(langFooter)

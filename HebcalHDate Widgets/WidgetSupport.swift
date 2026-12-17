@@ -31,7 +31,7 @@ let previewZmanimSettings = HebcalSettings(useLocation: true, location: GeoPoint
 /// An entry at noon on the given date with explicit settings rather than
 /// the saved ones, so Hebrew and Israel cases can be previewed side by side.
 func parshaPreview(_ year: Int, _ month: Int, _ day: Int,
-                   lang: TranslationLang = .en, il: Bool = false) -> HebcalEntry {
+                   lang: TranslationLanguage = .en, il: Bool = false) -> HebcalEntry {
     HebcalProvider.entry(for: previewNoon(year: year, month: month, day: day),
                          settings: HebcalSettings(il: il, lang: lang))
 }

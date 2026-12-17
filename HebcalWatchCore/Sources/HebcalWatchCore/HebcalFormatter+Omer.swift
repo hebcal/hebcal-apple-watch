@@ -46,24 +46,24 @@ extension HebcalFormatter {
         let sections: [OmerDetail.Section]
         if isHebrew {
             sections = [
-                .init(heading: "ספירת העומר", lines: [he(ev.getTodayIs(lang: .heNikud))]),
-                .init(heading: "ספירה", lines: [he(ev.sefira(lang: .he))]),
+                .init(heading: "ספירת העומר", lines: [he(ev.todayIs(language: .heNikud))]),
+                .init(heading: "ספירה", lines: [he(ev.sefira(language: .he))]),
             ]
         } else {
             sections = [
-                .init(heading: "Count", lines: [he(ev.getTodayIs(lang: .heNikud)),
-                                                en(ev.getTodayIs(lang: .en))]),
-                .init(heading: "Sefirah", lines: [he(ev.sefira(lang: .he)),
-                                                  translit(ev.sefira(lang: .translit)),
-                                                  en(ev.sefira(lang: .en))]),
+                .init(heading: "Count", lines: [he(ev.todayIs(language: .heNikud)),
+                                                en(ev.todayIs(language: .en))]),
+                .init(heading: "Sefirah", lines: [he(ev.sefira(language: .he)),
+                                                  translit(ev.sefira(language: .translit)),
+                                                  en(ev.sefira(language: .en))]),
             ]
         }
-        return OmerDetail(day: ev.omer, title: ev.render(lang: lang),
+        return OmerDetail(day: ev.omer, title: ev.render(language: lang),
                           nightTitles: nightTitles(for: hdate, calendar: calendar),
                           hebrewDate: dateString(hdate, showYear: true),
                           isHebrew: isHebrew, sections: sections,
-                          anaBekoachWord: ev.getAnaBekoachWord(),
-                          lamnatzeachLetter: ev.getLamnatzeachLetter(),
-                          lamnatzeachWord: ev.getLamnatzeachWord())
+                          anaBekoachWord: ev.anaBekoachWord,
+                          lamnatzeachLetter: ev.lamnatzeachLetter,
+                          lamnatzeachWord: ev.lamnatzeachWord)
     }
 }

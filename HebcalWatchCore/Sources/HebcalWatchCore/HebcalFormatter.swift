@@ -25,7 +25,7 @@ public final class HebcalFormatter {
         self.settings = settings
     }
 
-    var lang: TranslationLang { settings.lang }
+    var lang: TranslationLanguage { settings.lang }
     var isHebrew: Bool { settings.lang == .he }
 
     // MARK: - Hebrew date
@@ -42,14 +42,14 @@ public final class HebcalFormatter {
 
     /// Day number as Hebrew numerals ("כ״ו") in Hebrew, else digits ("26").
     public func number(_ n: Int) -> String {
-        isHebrew ? hebnumToString(number: n) : String(n)
+        isHebrew ? hebrewNumeral(n) : String(n)
     }
 
     /// `["26", "Tishrei"]`, or `["26", "Tishrei", "5787"]` with the year.
     public func dateParts(_ hdate: HDate, showYear: Bool) -> [String] {
-        var parts = [number(hdate.dd), lookupTranslation(str: hdate.monthName(), lang: lang)]
+        var parts = [number(hdate.day), lookupTranslation(hdate.monthName, language: lang)]
         if showYear {
-            parts.append(number(hdate.yy))
+            parts.append(number(hdate.year))
         }
         return parts
     }
@@ -65,7 +65,7 @@ public final class HebcalFormatter {
         if let sedra = sedraCache[year] {
             return sedra
         }
-        let sedra = Sedra(year: year, il: settings.il)
+        let sedra = Sedra(year: year, inIsrael: settings.il)
         sedraCache[year] = sedra
         return sedra
     }
@@ -73,27 +73,27 @@ public final class HebcalFormatter {
     /// The weekly Torah portion read on the Shabbat on or after `hdate`, or
     /// nil when a holiday reading replaces it that Shabbat.
     public func parsha(on hdate: HDate) -> String? {
-        sedra(forYear: hdate.yy).lookup(hdate: hdate, lang: lang)
+        sedra(forYear: hdate.year).parsha(on: hdate, language: lang)
     }
 
     /// Like `parsha(on:)`, but when a holiday replaces the weekly reading,
     /// the name of that holiday (e.g. "Sukkot").
     public func parshaOrHoliday(on hdate: HDate) -> String {
         parsha(on: hdate)
-            ?? lookupTranslation(str: holidayReplacingParsha(on: hdate), lang: lang)
+            ?? lookupTranslation(holidayReplacingParsha(on: hdate), language: lang)
     }
 
     /// The (untranslated) holiday whose reading replaces the weekly parsha
     /// on the Shabbat on or after `hdate`.
     private func holidayReplacingParsha(on hdate: HDate) -> String {
         let saturday = hdate.shabbatOnOrAfter
-        return switch (saturday.mm, saturday.dd) {
-        case (.TISHREI, 1): "Rosh Hashana"
-        case (.TISHREI, 10): "Yom Kippur"
-        case (.TISHREI, 15...21): "Sukkot"
-        case (.TISHREI, 22): "Shmini Atzeret"
-        case (.NISAN, _): "Pesach"
-        case (.SIVAN, _): "Shavuot"
+        return switch (saturday.month, saturday.day) {
+        case (.tishrei, 1): "Rosh Hashana"
+        case (.tishrei, 10): "Yom Kippur"
+        case (.tishrei, 15...21): "Sukkot"
+        case (.tishrei, 22): "Shmini Atzeret"
+        case (.nisan, _): "Pesach"
+        case (.sivan, _): "Shavuot"
         default: "??"
         }
     }
@@ -109,18 +109,18 @@ public final class HebcalFormatter {
 
     /// Every holiday on `hdate` for this schedule (Israel or Diaspora).
     public func holidays(on hdate: HDate) -> [HEvent] {
-        let year = hdate.yy
+        let year = hdate.year
         let events: [HEvent]
         if let cached = holidayCache[year] {
             events = cached
         } else {
-            events = getAllHolidaysForYear(year: year).filter { !Self.isHiddenOnWatch($0) }
+            events = HEvent.allHolidays(forYear: year).filter { !Self.isHiddenOnWatch($0) }
             holidayCache[year] = events
         }
-        return getHolidaysOnDate(events: events, hdate: hdate, il: settings.il)
+        return HEvent.holidays(on: hdate, inIsrael: settings.il, from: events)
     }
 
-    private static let priorityFlags = HolidayFlags([.EREV, .CHAG, .MINOR_HOLIDAY])
+    private static let priorityFlags = HolidayFlags([.erev, .chag, .minorHoliday])
 
     /// The single holiday to feature for `hdate`. When several fall on the
     /// same day (e.g. "Erev Pesach" and "Ta'anit Bechorot") prefer an erev,
@@ -136,7 +136,7 @@ public final class HebcalFormatter {
         guard specialShabbat else {
             return nil
         }
-        return self.holidays(on: hdate.shabbatOnOrAfter).first(where: { $0.flags.contains(.SPECIAL_SHABBAT) })
+        return self.holidays(on: hdate.shabbatOnOrAfter).first(where: { $0.flags.contains(.specialShabbat) })
     }
 
     /// The translated name of `ev`. With `abbreviated`, shortened for narrow
@@ -144,28 +144,28 @@ public final class HebcalFormatter {
     /// With `textOnly` too, without emoji ("Chanukah Day 3", not "🕎 Day 3"),
     /// for faces that tint everything one color.
     public func holidayName(_ ev: HEvent, abbreviated: Bool, textOnly: Bool = false) -> String {
-        if ev.flags.contains(.ROSH_CHODESH) {
-            var roshChodesh = lookupTranslation(str: "Rosh Chodesh", lang: lang)
+        if ev.flags.contains(.roshChodesh) {
+            var roshChodesh = lookupTranslation("Rosh Chodesh", language: lang)
             if abbreviated, let abbrev = Abbreviations.holiday[roshChodesh] {
                 roshChodesh = abbrev
             }
             // ev.desc is "Rosh Chodesh <Month>"
             let month = String(ev.desc.dropFirst("Rosh Chodesh ".count))
-            return roshChodesh + " " + lookupTranslation(str: month, lang: lang)
+            return roshChodesh + " " + lookupTranslation(month, language: lang)
         }
         if ev.desc == "Rosh Hashana" {
-            var name = lookupTranslation(str: ev.desc, lang: lang)
+            var name = lookupTranslation(ev.desc, language: lang)
             if abbreviated, let abbrev = Abbreviations.holiday[name] {
                 name = abbrev
             }
-            return name + " " + number(ev.hdate.yy)
+            return name + " " + number(ev.hdate.year)
         }
-        let name = lookupTranslation(str: ev.desc, lang: lang)
+        let name = lookupTranslation(ev.desc, language: lang)
         guard abbreviated else {
             return name
         }
         // "Shabbat Shuva" → "Sh. Shuva"
-        if ev.flags.contains(.SPECIAL_SHABBAT) && (lang == .en || lang == .ashkenazi),
+        if ev.flags.contains(.specialShabbat) && (lang == .en || lang == .ashkenazi),
            let space = name.firstIndex(of: " ") {
             return "Sh." + name[space...]
         }
@@ -191,7 +191,7 @@ public final class HebcalFormatter {
             if let emoji = ev.emoji {
                 return emoji
             }
-            if ev.flags.contains(.CHAG) {
+            if ev.flags.contains(.chag) {
                 isChag = true
             }
         }
@@ -202,12 +202,12 @@ public final class HebcalFormatter {
 
     /// "Pesachim 108" / "פסחים דף ק״ח".
     public func dafYomi(on date: Date) -> String? {
-        guard let daf = try? Hebcal.dafYomi(date: date) else {
+        guard let daf = try? Daf(date: date) else {
             return nil
         }
-        let name = lookupTranslation(str: daf.name, lang: lang)
+        let name = lookupTranslation(daf.name, language: lang)
         return isHebrew
-            ? name + " דף " + hebnumToString(number: daf.blatt)
+            ? name + " דף " + hebrewNumeral(daf.blatt)
             : name + " " + String(daf.blatt)
     }
 }

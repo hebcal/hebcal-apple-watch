@@ -106,10 +106,10 @@ extension HebcalWatchCoreTests {
         @Test func hebrewDateRollsOverAtSunset() {
             // Sunset in New York on Oct 7, 2026 is 6:28:09 PM.
             let f = zmanimFormatter()
-            #expect(f.hebrewDate(for: date(2026, 10, 7, hour: 18, minute: 25), calendar: calendar).dd == 26)
-            #expect(f.hebrewDate(for: date(2026, 10, 7, hour: 18, minute: 35), calendar: calendar).dd == 27)
+            #expect(f.hebrewDate(for: date(2026, 10, 7, hour: 18, minute: 25), calendar: calendar).day == 26)
+            #expect(f.hebrewDate(for: date(2026, 10, 7, hour: 18, minute: 35), calendar: calendar).day == 27)
             // Without a location, still 8 PM.
-            #expect(formatter().hebrewDate(for: date(2026, 10, 7, hour: 18, minute: 35), calendar: calendar).dd == 26)
+            #expect(formatter().hebrewDate(for: date(2026, 10, 7, hour: 18, minute: 35), calendar: calendar).day == 26)
         }
 
         @Test func dateItemsIncludeFridaysAndDetail() throws {

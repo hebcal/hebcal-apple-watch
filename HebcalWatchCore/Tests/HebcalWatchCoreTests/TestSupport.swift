@@ -20,11 +20,11 @@ func date(_ y: Int, _ m: Int, _ d: Int, hour: Int = 12, minute: Int = 0) -> Date
     calendar.date(from: DateComponents(year: y, month: m, day: d, hour: hour, minute: minute))!
 }
 
-func formatter(_ lang: TranslationLang = .en, il: Bool = false) -> HebcalFormatter {
+func formatter(_ lang: TranslationLanguage = .en, il: Bool = false) -> HebcalFormatter {
     HebcalFormatter(settings: HebcalSettings(il: il, lang: lang))
 }
 
-func entry(_ y: Int, _ m: Int, _ d: Int, _ lang: TranslationLang = .en, il: Bool = false) -> HebcalEntry {
+func entry(_ y: Int, _ m: Int, _ d: Int, _ lang: TranslationLanguage = .en, il: Bool = false) -> HebcalEntry {
     HebcalEntry(date: date(y, m, d), formatter: formatter(lang, il: il), calendar: calendar)
 }
 
@@ -38,7 +38,7 @@ func scratchDefaults() -> UserDefaults {
 
 let newYork = GeoPoint(latitude: 40.7128, longitude: -74.0060, timeZoneIdentifier: "America/New_York")
 
-func zmanimFormatter(_ lang: TranslationLang = .en, havdalah: HavdalahSetting = .default,
+func zmanimFormatter(_ lang: TranslationLanguage = .en, havdalah: HavdalahSetting = .default,
                      candleLightingMinutes: Int? = nil) -> HebcalFormatter {
     HebcalFormatter(settings: HebcalSettings(lang: lang, useLocation: true, location: newYork,
                                              candleLightingMinutes: candleLightingMinutes, havdalah: havdalah))
